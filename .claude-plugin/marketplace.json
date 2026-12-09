@@ -1,0 +1,17 @@
+{
+  "name": "design-range",
+  "owner": {
+    "name": "Suhani",
+    "url": "https://github.com/tsuhani-19"
+  },
+  "description": "DesignRange: a design intelligence skill for Claude Code and other Agent Skills-compatible agents.",
+  "plugins": [
+    {
+      "name": "design-range",
+      "source": "./",
+      "description": "Design intelligence skill: decision engine, 20 visual directions, 33 layouts, typography, colour, motion, critique.",
+      "category": "design",
+      "tags": ["design", "frontend", "ui"]
+    }
+  ]
+}

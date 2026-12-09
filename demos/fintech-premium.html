@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Private — Account overview, luxury minimal (DesignRange demo)</title>
+<!--
+Design Brief
+- Product: premium tier of the same bank · users: high-balance customers · task: calm overview, then act
+- Direction: Luxury Minimal (rejected: Art Deco, too ceremonial for daily banking)
+- Layout: minimalist single column; balance leads with generous space; quiet transaction list; deep green band for goals
+- Type: Bodoni Moda (balance, headings), Jost 400 (UI), tabular numerals in lists
+- Tokens: ivory, bottle green, ink, muted, hairline rule, bronze for lines only
+- Background: ivory with a deep inverse band · hairlines · no radius, no shadows
+- Motion: slow fade of the balance (600ms); none under reduced motion
+- Deliberate exceptions: serif numerals for the balance only, at a low optical size (opsz 24) so hairlines stay visible; lists use Jost tabular numerals
+Fictional bank, fictional data.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #f7f4ee; --surface-deep: #14211b; --text: #161513; --text-muted: #6b665d; --rule: #d8d2c6; --accent: #8c7355; --on-deep: #efe9dd; --on-deep-muted: #b8b2a4;
+  --serif: "Bodoni Moda", Didot, "Times New Roman", serif; --sans: "Jost", "Futura", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 16px/1.7 var(--sans); }
+a { color: inherit; }
+:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+.eyebrow { font: 400 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--text-muted); }
+header.top { display: flex; justify-content: space-between; align-items: center; padding: 28px clamp(20px, 5vw, 64px); }
+.mark { font: 500 18px/1 var(--serif); letter-spacing: .02em; text-decoration: none; }
+.mark span { font: 400 10px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; margin-left: 10px; color: var(--text-muted); }
+header.top nav { display: flex; gap: 32px; } header.top nav a { text-decoration: none; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+header.top nav a[aria-current="page"] { border-bottom: 1px solid var(--text); padding-bottom: 4px; }
+.balance { text-align: center; padding: clamp(64px, 12vw, 140px) 24px clamp(56px, 9vw, 112px); }
+.balance__amount { font: 500 clamp(56px, 11vw, 132px)/1 var(--serif); font-variation-settings: "opsz" 24; margin: 28px 0 20px; letter-spacing: -.01em; font-variant-numeric: lining-nums; }
+.balance__amount sup { font-size: .32em; vertical-align: 1.6em; margin-right: .08em; }
+.balance__meta { color: var(--text-muted); margin: 0 0 44px; }
+.actions { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+.link-cta { font: 400 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; text-decoration: none; padding-bottom: 10px; border-bottom: 1px solid var(--text); transition: letter-spacing .6s cubic-bezier(.2,.7,.2,1); }
+.link-cta:hover { letter-spacing: .28em; }
+.rule { height: 1px; background: var(--rule); border: 0; max-width: 960px; margin: 0 auto; }
+.list { max-width: 720px; margin: 0 auto; padding: 72px 24px; }
+.list h2, .goals h2 { font: 400 32px/1.2 var(--serif); margin: 12px 0 28px; }
+.list ul { list-style: none; padding: 0; margin: 0; }
+.list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.list li:last-child { border-bottom: 1px solid var(--rule); }
+.list .when { grid-column: 1; font-size: 13px; color: var(--text-muted); letter-spacing: .04em; }
+.list .amt { grid-row: 1; grid-column: 2; font-variant-numeric: tabular-nums; }
+.goals { background: var(--surface-deep); color: var(--on-deep); padding: clamp(72px, 10vw, 120px) 24px; }
+.goals .in { max-width: 960px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.goals .eyebrow { color: var(--on-deep-muted); }
+.goals header { grid-column: 1 / -1; }
+.goal p { margin: 0; }
+.goal .name { font: 400 22px/1.3 var(--serif); margin-bottom: 8px; }
+.goal .fig { color: var(--on-deep-muted); font-variant-numeric: tabular-nums; }
+.meter { height: 1px; background: rgb(239 233 221 / .25); margin-top: 18px; position: relative; }
+.meter span { position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--on-deep); }
+footer { padding: 40px 24px; text-align: center; font-size: 13px; color: var(--text-muted); }
+@media (prefers-reduced-motion: no-preference) { .balance__amount { animation: fade .6s cubic-bezier(.2,.7,.2,1) both; } }
+@keyframes fade { from { opacity: 0; } }
+@media (max-width: 760px) { header.top nav { display: none; } .goals .in { grid-template-columns: 1fr; gap: 36px; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="mark" href="#">Harbor<span>Private</span></a>
+  <nav aria-label="Primary"><a href="#" aria-current="page">Overview</a><a href="#">Wealth</a><a href="#">Concierge</a><a href="#">Settings</a></nav></header>
+<main>
+  <section class="balance" aria-labelledby="bal">
+    <p class="eyebrow" id="bal">Private current account</p>
+    <p class="balance__amount"><sup>£</sup>184,260</p>
+    <p class="balance__meta">Available today · 9 December</p>
+    <div class="actions"><a class="link-cta" href="#">Move money</a><a class="link-cta" href="#">Speak to your banker</a></div>
+  </section>
+  <hr class="rule">
+  <section class="list" aria-labelledby="tx">
+    <p class="eyebrow">Recent</p>
+    <h2 id="tx">Transactions</h2>
+    <ul>
+      <li><span>Atelier Morel</span><span class="amt">−£2,400.00</span><span class="when">Today · Card</span></li>
+      <li><span>Transfer from Wealth portfolio</span><span class="amt">+£20,000.00</span><span class="when">Monday · Internal</span></li>
+      <li><span>The Linden Hotel</span><span class="amt">−£1,186.50</span><span class="when">Sunday · Card</span></li>
+      <li><span>Quarterly management fee</span><span class="amt">−£450.00</span><span class="when">1 December · Fee</span></li>
+    </ul>
+  </section>
+  <section class="goals" aria-labelledby="g"><div class="in">
+    <header><p class="eyebrow">Planning</p><h2 id="g">Reserves</h2></header>
+    <div class="goal"><p class="name">Property deposit</p><p class="fig">£96,000 of £150,000</p><div class="meter" role="img" aria-label="64 percent"><span style="--p:64%"></span></div></div>
+    <div class="goal"><p class="name">School fees</p><p class="fig">£18,400 of £24,000</p><div class="meter" role="img" aria-label="77 percent"><span style="--p:77%"></span></div></div>
+    <div class="goal"><p class="name">Philanthropy</p><p class="fig">£4,000 of £10,000</p><div class="meter" role="img" aria-label="40 percent"><span style="--p:40%"></span></div></div>
+  </div></section>
+</main>
+<footer>Harbor Private is a fictional service in a DesignRange demo. Direction: Luxury Minimal.</footer>
+</body>
+</html>

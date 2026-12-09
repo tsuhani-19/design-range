@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay CI — Direction A: Swiss editorial (DesignRange demo)</title>
+<!--
+Design Brief
+- Product / users / task: hosted CI for monorepos · platform engineers · understand the speed claim, start a trial
+- Direction: Swiss International (rejected: Neo-modern, too close to every CI vendor)
+- Layout: typography-led hero on 12 columns, numbered rule-separated sections, comparison table
+- Type: Schibsted Grotesk 400/700 + JetBrains Mono
+- Tokens: white, ink, muted #5c5c5c, single red accent for links and key figures
+- Background: solid; faint grid behind the hero only · radius 0 · no shadows
+- Motion: underline colour transitions only
+- Deliberate exceptions: none
+Fictional product. Figures are illustrative.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #ffffff; --surface-alt: #f2f2f0; --text: #111111; --text-muted: #5c5c5c;
+  --rule: #111111; --rule-soft: #dcdcd8; --accent: #e2231a; --focus-ring: #111111;
+  --font-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --gutter: clamp(16px, 4vw, 64px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 17px/1.45 var(--font-sans); }
+a { color: var(--text); text-underline-offset: 4px; transition: color .15s linear; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-inline: var(--gutter); }
+.skip { position: absolute; left: -9999px; } .skip:focus { left: 16px; top: 16px; background: var(--text); color: var(--surface); padding: 8px 12px; }
+
+header.site { border-bottom: 1px solid var(--rule); padding-block: 18px; align-items: baseline; }
+.logo { grid-column: 1 / 4; font-weight: 700; letter-spacing: -.02em; font-size: 20px; text-decoration: none; }
+nav.primary { grid-column: 5 / -1; display: flex; gap: 32px; justify-content: flex-start; font-size: 15px; }
+nav.primary a { text-decoration: none; } nav.primary a:last-child { margin-left: auto; text-decoration: underline; }
+
+.hero { padding-block: 72px 56px; border-bottom: 1px solid var(--rule); position: relative; isolation: isolate; }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--gutter) 0 58%;
+  background-image: linear-gradient(var(--rule-soft) 1px, transparent 1px), linear-gradient(90deg, var(--rule-soft) 1px, transparent 1px);
+  background-size: 48px 48px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+.hero__index { grid-column: 1 / 4; font: 500 13px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .08em; margin: 0; }
+.hero__title { grid-column: 1 / 12; font-weight: 700; font-size: clamp(44px, 8.4vw, 136px); line-height: .98; letter-spacing: -.045em; margin: 40px 0 36px; }
+.hero__title .figure { color: var(--accent); font-variant-numeric: tabular-nums; }
+.hero__dek { grid-column: 1 / 7; font-size: 21px; line-height: 1.4; color: var(--text-muted); margin: 0; }
+.hero__cta { grid-column: 9 / -1; align-self: end; display: grid; gap: 12px; padding: 8px 0; background: var(--surface); }
+.btn { display: inline-flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 18px; background: var(--text); color: var(--surface); text-decoration: none; font-weight: 500; }
+.btn:hover { background: var(--accent); color: var(--surface); }
+.hero__cta small { color: var(--text-muted); font-size: 14px; }
+
+section.block { padding-block: 56px; border-bottom: 1px solid var(--rule); }
+.block__index { grid-column: 1 / 3; font: 500 13px/1.3 var(--font-sans); text-transform: uppercase; letter-spacing: .08em; margin: 6px 0 0; }
+.block__title { grid-column: 3 / 9; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 28px; font-weight: 700; }
+.block__body { grid-column: 3 / 9; max-width: 60ch; }
+.block__aside { grid-column: 10 / -1; font-size: 14px; color: var(--text-muted); }
+.steps { grid-column: 3 / -1; list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 64px 1fr 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid var(--rule-soft); }
+.steps li::before { content: counter(s, decimal-leading-zero); font-weight: 700; font-variant-numeric: tabular-nums; }
+.steps h3 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.steps p { margin: 0; color: var(--text-muted); }
+pre { grid-column: 3 / 10; margin: 28px 0 0; padding: 20px; background: var(--surface-alt); font: 400 14px/1.6 var(--font-mono); overflow-x: auto; border-left: 3px solid var(--text); }
+.table-wrap { grid-column: 3 / -1; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 560px; }
+caption { text-align: left; font-size: 14px; color: var(--text-muted); padding-bottom: 12px; }
+th, td { text-align: left; padding: 14px 12px 14px 0; border-top: 1px solid var(--rule-soft); }
+thead th { border-top: 0; border-bottom: 1px solid var(--rule); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+td.num, th.num { text-align: right; }
+tr.us td { font-weight: 700; } tr.us td.num { color: var(--accent); }
+footer.site { padding-block: 32px 48px; font-size: 14px; color: var(--text-muted); }
+footer.site p { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 860px) {
+  .grid > * { grid-column: 1 / -1 !important; }
+  nav.primary { gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  .hero__cta { margin-top: 32px; }
+  .steps li { grid-template-columns: 40px 1fr; } .steps li p { grid-column: 2; }
+  .block__aside { margin-top: 20px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site grid">
+  <a class="logo" href="#">Relay</a>
+  <nav class="primary" aria-label="Primary">
+    <a href="#how">How it works</a><a href="#setup">Setup</a><a href="#numbers">Numbers</a><a href="#">Docs</a><a href="#">Sign in</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero grid" aria-labelledby="hero-title">
+    <p class="hero__index">01 — Remote cache CI</p>
+    <h1 class="hero__title" id="hero-title">Monorepo builds in <span class="figure">4m&nbsp;12s</span>, not 38&nbsp;minutes.</h1>
+    <p class="hero__dek">Relay caches every task across branches and machines. Your pipeline only runs what actually changed.</p>
+    <div class="hero__cta">
+      <a class="btn" href="#">Start a 14-day trial <span aria-hidden="true">→</span></a>
+      <small>No card required. Works with GitHub and GitLab.</small>
+    </div>
+  </section>
+
+  <section class="block grid" id="how" aria-labelledby="how-title">
+    <p class="block__index">02 — How</p>
+    <h2 class="block__title" id="how-title">Three steps between a push and a green check.</h2>
+    <ol class="steps">
+      <li><h3>Hash every task</h3><p>Inputs, environment and toolchain versions form a content hash for each task in the graph.</p></li>
+      <li><h3>Look up the cache</h3><p>Hits restore outputs in seconds from the nearest region. Misses run on warm machines.</p></li>
+      <li><h3>Share the result</h3><p>Every branch and every developer laptop reads the same cache, so work is done once.</p></li>
+    </ol>
+  </section>
+
+  <section class="block grid" id="setup" aria-labelledby="setup-title">
+    <p class="block__index">03 — Setup</p>
+    <h2 class="block__title" id="setup-title">One file. No agents to maintain.</h2>
+    <div class="block__body"><p>Add the workflow, point it at your task runner, and push. Relay reads your existing Turborepo, Nx or Bazel configuration.</p></div>
+    <p class="block__aside">Supported runners in this demo are illustrative. Check the docs for the real list.</p>
+    <pre aria-label="Example configuration"><code># .relay/pipeline.yml
+runner: turbo
+cache: remote
+tasks:
+  - build
+  - test --affected</code></pre>
+  </section>
+
+  <section class="block grid" id="numbers" aria-labelledby="numbers-title">
+    <p class="block__index">04 — Numbers</p>
+    <h2 class="block__title" id="numbers-title">Median pipeline time, 1,200-package repository.</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Illustrative figures for a fictional product. Replace with measured data.</caption>
+        <thead><tr><th scope="col">Setup</th><th scope="col" class="num">Cold</th><th scope="col" class="num">Warm</th><th scope="col" class="num">Cache hit rate</th></tr></thead>
+        <tbody>
+          <tr><td>Typical hosted CI</td><td class="num">38:20</td><td class="num">31:05</td><td class="num">—</td></tr>
+          <tr><td>Self-hosted with local cache</td><td class="num">29:48</td><td class="num">17:30</td><td class="num">41%</td></tr>
+          <tr class="us"><td>Relay</td><td class="num">12:40</td><td class="num">4:12</td><td class="num">89%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer class="site grid"><p>Relay is a fictional product in a DesignRange demo. Direction A: Swiss editorial.</p></footer>
+</body>
+</html>

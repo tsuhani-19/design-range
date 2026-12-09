@@ -1,0 +1,163 @@
+---
+name: design-range
+description: Design intelligence for building and reviewing user interfaces. Use when creating or restyling a web page, landing page, dashboard, app screen, component or design system; when the user wants a distinctive, less generic or more polished UI; when choosing a visual style, layout, typography, colour palette, background or motion; when asked for several design directions to compare; or when asked to critique or improve an existing interface. Works inside React, Next.js, Vue, Svelte, plain HTML/CSS and Tailwind projects without replacing the existing stack.
+license: MIT
+compatibility: Core skill is Markdown only. Optional helper scripts need Python 3 (scanner, contrast check) or a Chromium-based browser (screenshots).
+metadata:
+  version: "1.0.0"
+  homepage: "https://github.com/tsuhani-19/design-range"
+---
+
+# DesignRange
+
+DesignRange gives you a wider design vocabulary and a habit of choosing from it on purpose. It does not ban techniques. It asks you to decide what the product needs, pick a coherent direction, build it with tokens, and check the result honestly.
+
+## Ground rules
+
+1. **The brief wins.** If the user names a style, brand, reference site, design system or component library, follow it. Use this library only to fill what the user left open.
+2. **Fit the project.** Keep the existing framework, styling approach, component library, naming and file layout. Never add Tailwind, shadcn/ui or any dependency just to apply a style. See [framework-adaptation.md](references/framework-adaptation.md).
+3. **No questionnaires.** Infer from the request and the codebase. Ask at most one question, and only when a wrong guess would waste substantial work (for example: "public marketing site or internal tool?"). Otherwise state your assumption and proceed.
+4. **Reasons, not reflexes.** Gradients, glass, rounded cards, shadows and glow are allowed when the direction calls for them. Name the reason. See [Anti-repetition check](#anti-repetition-check).
+5. **Accessibility is the floor.** Every direction must meet [accessibility.md](references/accessibility.md): 4.5:1 body contrast, visible focus, keyboard reach, reduced motion, 44px touch targets on touch layouts.
+6. **Say what you verified.** Never claim a visual review you did not perform.
+
+## Pick a mode
+
+| Mode | Trigger | What you do |
+| --- | --- | --- |
+| **Build** (default) | "build / make / design / create a page, screen, app, component" | Run the decision engine, write a short Design Brief, implement, then critique. |
+| **Explore** | "show me options", "a few directions", "explore", "moodboard", "which style" | Propose three meaningfully different directions and let the user choose before major implementation. Load [exploration-mode.md](references/exploration-mode.md). |
+| **Critique** | "review / critique / audit / what's wrong with this UI" | Inspect (rendered if possible) and report with fixes. Load [design-critique.md](references/design-critique.md). Implement fixes only if asked or clearly expected. |
+| **Refine** | "make it bolder / calmer / more premium / fix the spacing / better typography" | Skip the full brief. Identify the current direction, load only the relevant reference, change that dimension, keep everything else. |
+| **Quick** | Small component, single fix, or the user says "just do it" | Collapse the brief to two lines (direction + key tokens) and build. Still match existing tokens. |
+
+If the skill was invoked with an argument such as `explore`, `critique` or `refine`, use that mode.
+
+## Step 0: Read the project first
+
+Before deciding anything, spend a minute looking:
+
+- Framework and styling: `package.json`, config files (`tailwind.config.*`, `postcss.config.*`, `vite.config.*`, `next.config.*`, `svelte.config.*`, `nuxt.config.*`), global CSS.
+- Existing tokens: CSS custom properties, Tailwind theme, theme objects, `DESIGN.md` or design-system docs.
+- Fonts already loaded (`<link>` tags, `next/font`, `@font-face`, `@fontsource/*`).
+- Component library in use (MUI, Chakra, Mantine, Radix, shadcn/ui, Vuetify, Skeleton, Bits UI, etc.).
+- If a `DESIGN.md` or prior Design Brief exists, it is the direction. Extend it; do not restart.
+
+If the project already has a strong visual system, you are in Refine mode within that system, even for new pages.
+
+## The decision engine
+
+Work through these twelve steps quickly. Most take one sentence. Write the result as a Design Brief (template below) before writing UI code.
+
+1. **Product.** What is it, in one line? What category (see the matrix in [visual-styles.md](references/visual-styles.md))?
+2. **Users.** Who uses it, how often, in what state of mind? (Scanning on call at 3am is different from browsing a portfolio on a Sunday.)
+3. **Primary task.** The one thing a user must accomplish on this screen. Everything else is secondary.
+4. **Information hierarchy.** Rank the content: one dominant element, two or three secondary, the rest supporting. Note the content shape: narrative, comparative, sequential, dense-tabular, gallery, conversational.
+5. **Visual direction.** Choose one style from [visual-styles.md](references/visual-styles.md), then read that style's file in `references/styles/`. Record why it fits and which alternative you rejected.
+6. **Layout system.** Choose one or two patterns from [layout-patterns.md](references/layout-patterns.md) that match the content shape from step 4. Cards, bento and three-column grids are options, not defaults.
+7. **Typography.** Choose families and a scale from [typography-systems.md](references/typography-systems.md). Prefer fonts already in the project; otherwise choose a pairing that suits the direction and can actually be loaded. Do not default to Inter or Poppins.
+8. **Colour and tokens.** Build a semantic token set from [color-theory.md](references/color-theory.md): surfaces, text, border, accent, states. Components reference tokens, never raw hex.
+9. **Background.** Choose from [background-techniques.md](references/background-techniques.md). A solid surface is a valid choice and often the best one.
+10. **Interaction and motion.** Decide hover, focus, loading and feedback behaviour from [motion-design.md](references/motion-design.md). One purposeful motion idea beats many decorative ones. Always include `prefers-reduced-motion`.
+11. **Responsive behaviour.** Decide how the layout reflows at narrow widths using [responsive-design.md](references/responsive-design.md). Name what collapses, what stacks, what hides.
+12. **Implement.** Build with [component-design.md](references/component-design.md) and [framework-adaptation.md](references/framework-adaptation.md). Then run the anti-repetition check and the critique.
+
+### Design Brief template
+
+Keep it short. Put it in your reply before the code. In a real project, offer to save it as `DESIGN.md` so later work stays consistent.
+
+```markdown
+**Design Brief**
+- Product / users / primary task: …
+- Hierarchy: 1) … 2) … 3) … · content shape: …
+- Direction: <style> — because … (rejected: <style>, because …)
+- Layout: <pattern(s)> · navigation: …
+- Type: <display> / <text> / <mono?> · scale: … · measure: …
+- Tokens: surface …, text …, accent … (roles, not just hex)
+- Background: … · Borders/radius/shadow: …
+- Motion: … (reduced-motion: …)
+- Responsive: …
+- Deliberate exceptions to the reflex list: … (or "none")
+```
+
+## Choosing a direction when the user did not
+
+Use the product-to-direction matrix in [visual-styles.md](references/visual-styles.md). It gives two to four candidates per product category. Then:
+
+- **Score each candidate** against users, primary task and content shape. Pick the best fit, not the most fashionable.
+- **Avoid the gravity wells.** For unrelated projects, agents drift to the same two looks: "Neo-modern SaaS" (soft gradients, rounded cards, Inter) and "dark technical" (near-black, neon accent, mono labels). If your top pick is one of these, confirm the product genuinely calls for it, and write the reason in the brief.
+- **Vary when the fit is close.** If two candidates fit equally, prefer the one with a different type classification and layout pattern from the direction most recently used in this conversation or recorded in the project.
+- **Respect the domain.** A bank, a hospital portal or a government form needs trust and clarity before novelty; choose experimental styles only when the brand and audience support them.
+- **Adapt, don't paste.** A style is a starting system. Adjust it to the product's content and brand, and keep the accessibility floor.
+
+## Anti-repetition check
+
+Run this after drafting the brief and again after implementing. Each row is a reflex that is fine when justified. If it is present, you must be able to complete the sentence in the last column; if you cannot, change it. Details, alternatives and detection hints: [design-anti-patterns.md](references/design-anti-patterns.md).
+
+| Signal | Justified when… | Write the reason as… |
+| --- | --- | --- |
+| Gradient backgrounds or gradient text | The direction uses gradient as material (Retro-futurism, some Maximalist), or it encodes data/state | "Gradient because …" |
+| Glassmorphism / `backdrop-filter` | Controls float over variable imagery or video and need legibility | "Frosted because content behind varies" |
+| Every section is a grid of rounded cards | Items are genuinely parallel, independent and comparable | "Cards because items are independent units" |
+| Large uniform `border-radius` everywhere | The direction is soft/organic or the brand radius says so | "Radius N because …" |
+| Centred hero + headline + two buttons + screenshot | The product truly is one action and one image; otherwise choose a pattern that shows the product's shape | "Classic hero because …" |
+| Decorative blobs, glows, orbs | They carry brand or meaning (and pass contrast) | "Glow signals …" |
+| Inter, Poppins, Roboto, system-ui as the only typeface | The project already uses it, or neutrality is the point (Swiss, Corporate) and scale/weight carry hierarchy | "Neutral sans because …" |
+| Soft shadow on every surface | Elevation is semantic (menus, dialogs, dragged items) | "Shadow marks elevation of …" |
+| Purple/blue accent | It is the brand colour or the direction's palette | "Violet because brand …" |
+| Emoji or generic icon set as section decoration | Icons aid scanning in a dense UI | "Icons aid scanning in …" |
+| Same spacing value everywhere / inconsistent spacing | Never justified. Use a spacing scale with rhythm (tight inside groups, generous between). | — |
+| No dominant element per view | Never justified. One thing must lead. | — |
+
+Optional: run `python3 scripts/scan_design.py <files or dirs>` (path relative to this skill's directory) for a heuristic count of these signals. It reports signals to justify, not errors.
+
+## Implementation rules
+
+- **Tokens first.** Define semantic tokens (CSS custom properties, Tailwind theme extension, or the theme object the project already uses) before components. Name by role: `--surface`, `--surface-raised`, `--text`, `--text-muted`, `--border`, `--accent`, `--accent-contrast`, `--danger`, `--focus-ring`. No raw hex in components.
+- **Scale everything.** Type scale, spacing scale, radius scale, shadow scale. Pick ratios on purpose (see typography and component references).
+- **Load fonts properly.** Use the project's mechanism (`next/font`, `@fontsource`, `<link>` with `display=swap` and `preconnect`). Always provide a fallback stack with similar metrics. Only use fonts with licences that allow web use (Google Fonts, Fontsource, system, or fonts the project already licenses).
+- **Semantic HTML.** Real `<button>`, `<a>`, `<nav>`, `<main>`, `<header>`, heading levels in order, labels on inputs, `alt` text that describes purpose.
+- **Every interactive element gets hover, focus-visible, active and disabled states.** Loading and empty states for anything async.
+- **Motion is optional, reduced motion is not.** Wrap non-essential animation in `@media (prefers-reduced-motion: no-preference)` or provide a reduced variant.
+- **Keep functionality.** Restyling must not remove features, routes, handlers, analytics hooks or test IDs.
+- **Real content.** Use realistic copy and data shapes. Do not invent statistics, customer logos, testimonials or awards for a real product; use clearly marked placeholders instead.
+
+## Critique after building
+
+After implementing, review against the rubric in [design-critique.md](references/design-critique.md): identity, typography, hierarchy, colour, spacing, components, background, accessibility, responsive, interaction, performance.
+
+- **If a browser or screenshot tool is available** (browser automation, Playwright, Chrome DevTools, or `scripts/screenshot.sh`), render the page at a desktop and a mobile width and look at it. Review what you see, not what you intended.
+- **If no rendering tool is available**, review the code and end with: "Visual verification not performed: reviewed code only."
+- Fix clear problems directly (contrast failures, broken hierarchy, overflow, missing focus states). List judgement calls as suggestions.
+
+## Reference map
+
+Load a file only when its step needs it.
+
+| File | Load when |
+| --- | --- |
+| [visual-styles.md](references/visual-styles.md) | Choosing a direction (step 5). Contains the product matrix and comparison of all 20 styles. |
+| `references/styles/<style>.md` | After choosing; read only the chosen style (or three, in Explore mode). |
+| [layout-patterns.md](references/layout-patterns.md) | Choosing structure (step 6). 33 patterns with when/when-not, hierarchy, responsive and component structure. |
+| [typography-systems.md](references/typography-systems.md) | Choosing fonts, scale, line height, measure (step 7). |
+| [color-theory.md](references/color-theory.md) | Building palettes and semantic tokens (step 8). |
+| [background-techniques.md](references/background-techniques.md) | Choosing surfaces, textures, patterns (step 9). |
+| [motion-design.md](references/motion-design.md) | Interaction, feedback, transitions, reduced motion (step 10). |
+| [responsive-design.md](references/responsive-design.md) | Breakpoints, reflow, container queries, fluid type (step 11). |
+| [component-design.md](references/component-design.md) | Buttons, inputs, navigation, tables, cards, dialogs, empty states (step 12). |
+| [framework-adaptation.md](references/framework-adaptation.md) | Applying tokens in React, Next.js, Vue, Svelte, Tailwind, CSS-in-JS, component libraries. |
+| [accessibility.md](references/accessibility.md) | Always applies; read when unsure about a floor requirement. |
+| [design-anti-patterns.md](references/design-anti-patterns.md) | Anti-repetition detail, with alternatives for each reflex. |
+| [design-critique.md](references/design-critique.md) | Critique mode and the post-build review. |
+| [exploration-mode.md](references/exploration-mode.md) | Explore mode: three directions, how to present them, how to proceed. |
+| `examples/*.md` | Worked cases: [landing pages](examples/landing-pages.md), [dashboards](examples/dashboards.md), [developer tools](examples/developer-tools.md), [fintech](examples/fintech.md), [portfolios](examples/portfolios.md). Read one when the product matches. |
+
+The 20 style files: [swiss-international](references/styles/swiss-international.md), [editorial](references/styles/editorial.md), [brutalist](references/styles/brutalist.md), [neo-brutalist](references/styles/neo-brutalist.md), [luxury-minimal](references/styles/luxury-minimal.md), [japanese-minimalism](references/styles/japanese-minimalism.md), [bauhaus](references/styles/bauhaus.md), [art-deco](references/styles/art-deco.md), [industrial](references/styles/industrial.md), [retro-futurism](references/styles/retro-futurism.md), [organic](references/styles/organic.md), [maximalist](references/styles/maximalist.md), [monochromatic](references/styles/monochromatic.md), [corporate-institutional](references/styles/corporate-institutional.md), [neo-modern](references/styles/neo-modern.md), [terminal](references/styles/terminal.md), [scandinavian](references/styles/scandinavian.md), [contemporary-magazine](references/styles/contemporary-magazine.md), [experimental-typography](references/styles/experimental-typography.md), [architectural-minimalism](references/styles/architectural-minimalism.md).
+
+## Optional helper scripts
+
+All live in `scripts/` next to this file, need no installs beyond Python 3 or a Chromium browser, and are safe to skip.
+
+- `scripts/scan_design.py <paths…>`: counts anti-repetition signals in HTML/CSS/JSX/TSX/Vue/Svelte files. Add `--json` for machine output.
+- `scripts/contrast.py <fg> <bg>`: WCAG contrast ratio for two hex colours; `--tokens <file.css>` checks common text/surface pairs in a token file.
+- `scripts/screenshot.sh <url-or-file> [out-dir]`: headless Chrome screenshots at 1440px and 390px for the critique step.

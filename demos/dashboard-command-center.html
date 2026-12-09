@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet — Command center dashboard (DesignRange demo)</title>
+<!--
+Design Brief
+- Product / users / task: deployment monitoring for ~40 services · on-call engineers · see what is broken and drill in
+- Hierarchy: 1) failing now 2) degrading 3) recent deploys 4) overall health · content shape: dense-tabular with status
+- Direction: Industrial (rejected: Terminal, logs are secondary)
+- Layout: command-center grid: alert strip, service matrix (table), deploy timeline, incident log
+- Type: Barlow Condensed labels, IBM Plex Sans text, IBM Plex Mono values
+- Tokens: graphite surfaces, 1px gaps, status colours only for status, always with text
+- Motion: none on load; row focus/hover only
+- Responsive: alerts, then failing services, then deploys; table scrolls horizontally
+- Deliberate exceptions: dark theme, justified for long on-call sessions and wall displays
+Fictional data.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #16181b; --panel: #1e2125; --panel-head: #262a2f; --line: #343a41;
+  --text: #e3e6ea; --text-muted: #9aa3ad; --signal: #ff7a1a; --ok: #4cc38a; --warn: #f2c94c; --fault: #ff5c5c;
+  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif; --font-sans: "IBM Plex Sans", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--line); color: var(--text); font: 400 14px/1.4 var(--font-sans); }
+a { color: var(--text); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+.label { font: 600 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.console { display: grid; gap: 1px; min-height: 100vh; grid-template-columns: 200px minmax(0, 1fr) 340px; grid-template-rows: 48px auto auto 1fr;
+  grid-template-areas: "top top top" "nav alerts alerts" "nav matrix deploys" "nav log deploys"; }
+.top { grid-area: top; background: var(--surface); display: flex; align-items: center; gap: 20px; padding: 0 16px; }
+.logo { font: 700 20px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.logo::before { content: ""; width: 10px; height: 10px; background: var(--signal); }
+.top .clock { margin-left: auto; font: 500 13px/1 var(--font-mono); color: var(--text-muted); }
+nav.side { grid-area: nav; background: var(--surface); padding: 12px 0; }
+nav.side a { display: flex; justify-content: space-between; padding: 9px 16px; text-decoration: none; font: 600 14px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); border-left: 2px solid transparent; }
+nav.side a[aria-current="page"] { color: var(--text); border-left-color: var(--signal); background: var(--panel); }
+nav.side a:hover { color: var(--text); }
+.count { font-family: var(--font-mono); font-size: 12px; }
+.panel { background: var(--panel); min-width: 0; display: flex; flex-direction: column; }
+.panel__head { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 12px; background: var(--panel-head); border-bottom: 1px solid var(--line); }
+.alerts { grid-area: alerts; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.alert { background: var(--panel); padding: 12px 14px; display: grid; gap: 6px; }
+.alert--fault { box-shadow: inset 3px 0 0 var(--fault); } .alert--warn { box-shadow: inset 3px 0 0 var(--warn); }
+.readout { font: 500 26px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.readout small { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status--ok { color: var(--ok); } .status--warn { color: var(--warn); } .status--fault { color: var(--fault); }
+.status--warn::before { border-radius: 0; transform: rotate(45deg); width: 7px; height: 7px; }
+.status--fault::before { border-radius: 0; }
+.matrix { grid-area: matrix; } .scroll { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 640px; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+thead th { position: sticky; top: 0; background: var(--panel); font: 600 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+tbody th { font: 500 13px/1.2 var(--font-mono); }
+td.num, th.num { text-align: right; font-family: var(--font-mono); }
+thead th.num { font-family: var(--font-label); }
+tbody tr:hover { background: var(--panel-head); }
+tr.row--fault { background: color-mix(in srgb, var(--fault) 9%, var(--panel)); }
+tr.row--warn { background: color-mix(in srgb, var(--warn) 6%, var(--panel)); }
+.spark { width: 64px; height: 16px; fill: none; stroke: var(--text-muted); stroke-width: 1.5; vertical-align: middle; }
+tr.row--fault .spark { stroke: var(--fault); } tr.row--warn .spark { stroke: var(--warn); }
+.deploys { grid-area: deploys; }
+.timeline { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 0; }
+.timeline li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.timeline time { font: 500 12px/1.3 var(--font-mono); color: var(--text-muted); }
+.timeline strong { font: 500 13px/1.3 var(--font-mono); display: block; }
+.timeline p { margin: 4px 0 0; color: var(--text-muted); }
+.log { grid-area: log; }
+.log pre { margin: 0; padding: 10px 14px; font: 400 12.5px/1.7 var(--font-mono); color: var(--text-muted); overflow-x: auto; }
+.log .e { color: var(--fault); } .log .w { color: var(--warn); }
+.btn { height: 28px; padding: 0 10px; background: transparent; border: 1px solid var(--line); color: var(--text); font: 600 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.btn:hover { border-color: var(--text-muted); }
+@media (max-width: 1100px) {
+  .console { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "top" "alerts" "matrix" "deploys" "log" "nav"; }
+  .alerts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  nav.side { display: flex; overflow-x: auto; padding: 0; } nav.side a { border-left: 0; border-top: 2px solid transparent; }
+}
+</style>
+</head>
+<body>
+<div class="console">
+  <header class="top"><span class="logo">Fleet</span><span class="label">Production · eu-west</span><span class="clock">14:31:07 UTC</span><button class="btn" type="button">Acknowledge all</button></header>
+  <nav class="side" aria-label="Sections">
+    <a href="#" aria-current="page">Overview</a><a href="#">Services <span class="count">41</span></a><a href="#">Deploys <span class="count">12</span></a><a href="#">Incidents <span class="count">1</span></a><a href="#">Runbooks</a><a href="#">Settings</a>
+  </nav>
+  <section class="alerts" aria-label="Current alerts">
+    <div class="alert alert--fault"><span class="status status--fault">Failing</span><div class="readout">1<small>service</small></div><span class="label">payments-api</span></div>
+    <div class="alert alert--warn"><span class="status status--warn">Degraded</span><div class="readout">2<small>services</small></div><span class="label">search · notifications</span></div>
+    <div class="alert"><span class="status status--ok">Healthy</span><div class="readout">38<small>/ 41</small></div><span class="label">All other services</span></div>
+    <div class="alert"><span class="label">Error budget · 30d</span><div class="readout">71<small>% left</small></div><span class="label">SLO 99.9%</span></div>
+  </section>
+  <section class="panel matrix" aria-labelledby="mx">
+    <div class="panel__head"><span class="label" id="mx">Services · sorted by severity</span><span class="label">Last 60 min</span></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Service</th><th scope="col">Status</th><th scope="col" class="num">Error rate</th><th scope="col" class="num">p95 latency</th><th scope="col">Trend</th><th scope="col">Last deploy</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          <tr class="row--fault"><th scope="row">payments-api</th><td><span class="status status--fault">Failing</span></td><td class="num">4.80%</td><td class="num">812 ms</td><td><svg class="spark" viewBox="0 0 64 16" role="img" aria-label="Rising"><polyline points="0,14 10,13 20,13 30,12 40,8 52,5 64,2"/></svg></td><td>14:02 · #8813</td><td><a href="#">Open</a></td></tr>
+          <tr class="row--warn"><th scope="row">search</th><td><span class="status status--warn">Degraded</span></td><td class="num">0.42%</td><td class="num">640 ms</td><td><svg class="spark" viewBox="0 0 64 16" role="img" aria-label="Rising"><polyline points="0,12 10,12 20,11 30,9 40,9 52,7 64,6"/></svg></td><td>14:02 · #8812</td><td><a href="#">Open</a></td></tr>
+          <tr class="row--warn"><th scope="row">notifications</th><td><span class="status status--warn">Degraded</span></td><td class="num">0.31%</td><td class="num">220 ms</td><td><svg class="spark" viewBox="0 0 64 16" role="img" aria-label="Flat, elevated"><polyline points="0,9 10,8 20,9 30,8 40,9 52,8 64,8"/></svg></td><td>11:47 · #8807</td><td><a href="#">Open</a></td></tr>
+          <tr><th scope="row">auth</th><td><span class="status status--ok">Healthy</span></td><td class="num">0.02%</td><td class="num">88 ms</td><td><svg class="spark" viewBox="0 0 64 16" role="img" aria-label="Flat"><polyline points="0,13 10,13 20,12 30,13 40,13 52,12 64,13"/></svg></td><td>Yesterday</td><td><a href="#">Open</a></td></tr>
+          <tr><th scope="row">catalog</th><td><span class="status status--ok">Healthy</span></td><td class="num">0.05%</td><td class="num">121 ms</td><td><svg class="spark" viewBox="0 0 64 16" role="img" aria-label="Flat"><polyline points="0,12 10,13 20,12 30,12 40,13 52,12 64,12"/></svg></td><td>09:15 · #8801</td><td><a href="#">Open</a></td></tr>
+          <tr><th scope="row">checkout-web</th><td><span class="status status--ok">Healthy</span></td><td class="num">0.08%</td><td class="num">302 ms</td><td><svg class="spark" viewBox="0 0 64 16" role="img" aria-label="Falling"><polyline points="0,8 10,9 20,10 30,10 40,11 52,12 64,12"/></svg></td><td>13:20 · #8810</td><td><a href="#">Open</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <aside class="panel deploys" aria-labelledby="dp">
+    <div class="panel__head"><span class="label" id="dp">Deploys · today</span><a class="label" href="#">All</a></div>
+    <ol class="timeline">
+      <li><time>14:02</time><div><strong>payments-api #8813</strong><p>Error rate up 9× within 4 min. <a href="#">Roll back</a></p></div></li>
+      <li><time>14:02</time><div><strong>search #8812</strong><p>p95 +38% since deploy.</p></div></li>
+      <li><time>13:20</time><div><strong>checkout-web #8810</strong><p>Healthy. p95 −6%.</p></div></li>
+      <li><time>11:47</time><div><strong>notifications #8807</strong><p>Queue lag elevated.</p></div></li>
+      <li><time>09:15</time><div><strong>catalog #8801</strong><p>Healthy.</p></div></li>
+    </ol>
+  </aside>
+  <section class="panel log" aria-labelledby="lg">
+    <div class="panel__head"><span class="label" id="lg">Event log</span><span class="label">Live</span></div>
+<pre><span class="e">14:30:58 ERR payments-api  upstream timeout card-gateway (5021 ms)</span>
+<span class="e">14:30:41 ERR payments-api  upstream timeout card-gateway (5008 ms)</span>
+<span class="w">14:29:12 WRN search        p95 above 600 ms for 10 min</span>
+14:28:03 INF checkout-web  autoscaled 6 → 8 replicas
+<span class="w">14:25:44 WRN notifications queue lag 41 s</span></pre>
+  </section>
+</div>
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}</style>
+</body>
+</html>

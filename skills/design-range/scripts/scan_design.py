@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""DesignRange anti-repetition scanner. Standard library only.
+
+Counts heuristic signals of default, repetitive UI patterns in front-end source files
+(HTML, CSS, SCSS, JS/TS, JSX/TSX, Vue, Svelte, Astro). The output is a list of things to
+JUSTIFY or CHANGE, not errors: a gradient in a Retro-futurism page is fine; a gradient
+nobody can explain is not.
+
+Usage:
+  scan_design.py <file-or-dir> [...]           # human-readable report
+  scan_design.py src/ --json                   # machine-readable
+  scan_design.py src/ --fail-on accessibility  # exit 1 if any signal in that group fires
+
+Exit codes: 0 = scan completed, 1 = --fail-on group fired, 2 = usage error / nothing scanned.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+EXTS = {".html", ".htm", ".css", ".scss", ".sass", ".less", ".js", ".jsx", ".ts", ".tsx",
+        ".vue", ".svelte", ".astro", ".mdx"}
+SKIP_DIRS = {"node_modules", ".git", "dist", "build", ".next", ".nuxt", ".svelte-kit", "coverage",
+             ".output", "vendor", ".turbo", ".vercel"}
+
+OVERUSED_FONTS = ["Inter", "Poppins", "Roboto", "Montserrat", "Open Sans"]
+DEFAULT_ACCENT_HEX = ["#6366f1", "#4f46e5", "#8b5cf6", "#7c3aed", "#a855f7", "#9333ea", "#6d28d9"]
+EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
+
+
+def count(pattern, text, flags=re.IGNORECASE):
+    return len(re.findall(pattern, text, flags))
+
+
+HARD_STOP_RE = re.compile(r"(\d+(?:\.\d+)?px)\s*,\s*transparent\s+\1|transparent\s+(\d+(?:\.\d+)?)px\s*,|\b0\s+\d+%\s*,\s*[^,]+\s+\d+%\s+100%", re.I)
+
+
+def gradient_calls(text):
+    """Yield the argument text of each (non-repeating) linear/radial/conic-gradient( ... ) call."""
+    for m in re.finditer(r"(?<!repeating-)(?:linear|radial|conic)-gradient\(", text, re.I):
+        depth, i = 1, m.end()
+        while i < len(text) and depth:
+            depth += {"(": 1, ")": -1}.get(text[i], 0)
+            i += 1
+        yield text[m.end():i - 1]
+
+
+def scan_text(text):
+    s = {}
+    # Hard-stop gradients that draw patterns (grid lines, split fills) are a background technique, not a gradient look.
+    gradients = sum(1 for args in gradient_calls(text) if not HARD_STOP_RE.search(args))
+    s["gradient"] = gradients + count(r"\bbg-gradient-to-[a-z]+\b", text) + count(r"\bbg-(?:linear|radial|conic)-", text)
+    s["gradient_text"] = count(r"background-clip\s*:\s*text", text) + count(r"\bbg-clip-text\b", text)
+    s["glass"] = count(r"backdrop-filter\s*:", text) + count(r"\bbackdrop-blur(?:-[a-z0-9]+)?\b", text)
+    radius_px = [float(v) for v in re.findall(r"border-radius\s*:\s*(\d+(?:\.\d+)?)px", text, re.I)]
+    radius_rem = [float(v) * 16 for v in re.findall(r"border-radius\s*:\s*(\d+(?:\.\d+)?)rem", text, re.I)]
+    s["large_radius"] = sum(1 for v in radius_px + radius_rem if v >= 16) + count(r"\brounded-(?:2xl|3xl)\b", text)
+    s["shadow"] = count(r"box-shadow\s*:", text) + count(r"\bshadow-(?:sm|md|lg|xl|2xl)\b", text) + count(r"\bshadow\b(?=[\s\"'])", text, 0)
+    s["blur_decoration"] = count(r"filter\s*:\s*blur\(\s*(?:[3-9]\d|\d{3,})px", text) + count(r"\bblur-(?:2xl|3xl)\b", text)
+    s["card_class"] = count(r"class(?:Name)?\s*=\s*[\"'{`][^\"'`]*\bcard\b", text)
+    fonts = {}
+    for f in OVERUSED_FONTS:
+        n = count(r"[\"'\s,(=+]" + re.escape(f) + r"(?![\w-])", text, 0) + count(r"family=" + f.replace(" ", r"\+") + r"\b", text)
+        if n:
+            fonts[f] = n
+    s["overused_font"] = sum(fonts.values())
+    s["default_accent"] = count(r"\b(?:bg|text|from|to|via|border|ring)-(?:indigo|violet|purple)-\d{2,3}\b", text) + \
+        sum(count(re.escape(h), text) for h in DEFAULT_ACCENT_HEX)
+    s["generic_cta_pair"] = 1 if (re.search(r">\s*Get started\s*<", text, re.I) and re.search(r">\s*Learn more\s*<", text, re.I)) else 0
+    headings = re.findall(r"<h[1-6][^>]*>(.*?)</h[1-6]>", text, re.I | re.S)
+    s["emoji_heading"] = sum(1 for h in headings if EMOJI_RE.search(h))
+    s["arbitrary_spacing"] = count(r"\b(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap)-\[\d+(?:\.\d+)?px\]", text)
+    spacing_vals = re.findall(r"(?:padding|margin|gap)(?:-[a-z]+)?\s*:\s*([^;}{]+)", text, re.I)
+    px = set()
+    for v in spacing_vals:
+        px.update(re.findall(r"(\d+(?:\.\d+)?)px", v))
+    s["_spacing_px_values"] = sorted(px, key=float)
+    # Colour/opacity-only transitions are fine under reduced motion; flag movement: keyframes, animations,
+    # and transitions that involve transform/position/size or "all".
+    moving_transition = re.search(r"transition(?:-property)?\s*:[^;}]*\b(?:all|transform|translate|scale|rotate|top|left|right|bottom|width|height|margin)\b", text, re.I)
+    has_motion = bool(moving_transition or re.search(r"animation\s*:|@keyframes|\banimate-(?!none)[a-z]|\btransition-(?:all|transform)\b", text, re.I))
+    has_reduced = bool(re.search(r"prefers-reduced-motion|motion-safe:|motion-reduce:", text, re.I))
+    s["motion_without_reduced_motion"] = 1 if (has_motion and not has_reduced) else 0
+    outline_none = count(r"outline\s*:\s*(?:none|0)\b", text) + count(r"\boutline-none\b", text)
+    has_focus_visible = bool(re.search(r":focus-visible|focus-visible:", text, re.I))
+    s["outline_removed_without_focus_visible"] = outline_none if (outline_none and not has_focus_visible) else 0
+    s["_fonts"] = fonts
+    return s
+
+
+SIGNALS = [
+    # key, group, threshold (fires when count >= threshold), message
+    ("gradient", "reflex", 2, "Gradients: justify as material, light, data or scrim; otherwise use solid/tonal surfaces."),
+    ("gradient_text", "reflex", 1, "Gradient text: justify (brand/direction) or use solid colour and scale."),
+    ("glass", "reflex", 1, "Glassmorphism/backdrop-filter: justify (controls over variable imagery) and check contrast and paint cost."),
+    ("large_radius", "reflex", 5, "Many large radii (>=16px): confirm the direction is soft; otherwise use a smaller radius scale."),
+    ("shadow", "reflex", 4, "Many shadows: reserve elevation for floating elements; use borders/tone elsewhere."),
+    ("blur_decoration", "reflex", 1, "Large blur filters (orbs/glows): justify meaning or remove."),
+    ("card_class", "reflex", 6, "Many card containers: are items independent units? Consider lists, tables, storytelling."),
+    ("overused_font", "reflex", 1, "Overused default font: fine if the project already uses it or neutrality is the point; otherwise choose for the direction."),
+    ("default_accent", "reflex", 3, "Default indigo/violet/purple accent: justify as brand or choose an accent from the product's subject."),
+    ("generic_cta_pair", "reflex", 1, "'Get started' + 'Learn more' pair: write specific action labels; reconsider the generic hero."),
+    ("emoji_heading", "reflex", 1, "Emoji in headings: usually decoration; remove unless part of the brand voice."),
+    ("arbitrary_spacing", "consistency", 3, "Arbitrary spacing values: map to the spacing scale."),
+    ("motion_without_reduced_motion", "accessibility", 1, "Motion present but no prefers-reduced-motion handling."),
+    ("outline_removed_without_focus_visible", "accessibility", 1, "Focus outline removed without a :focus-visible replacement."),
+]
+
+
+def iter_files(paths):
+    for p in paths:
+        if os.path.isfile(p):
+            yield p
+        elif os.path.isdir(p):
+            for root, dirs, files in os.walk(p):
+                dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+                for f in files:
+                    if os.path.splitext(f)[1].lower() in EXTS:
+                        yield os.path.join(root, f)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Heuristic scan for repetitive/default UI signals.")
+    ap.add_argument("paths", nargs="+")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--fail-on", choices=["reflex", "consistency", "accessibility", "any"],
+                    help="exit 1 if a signal in this group fires (for CI)")
+    a = ap.parse_args(argv)
+
+    totals = {k: 0 for k, *_ in SIGNALS}
+    per_file = {}
+    fonts = {}
+    spacing = set()
+    files = list(iter_files(a.paths))
+    if not files:
+        print("No front-end files found to scan.", file=sys.stderr)
+        return 2
+    for f in files:
+        try:
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        r = scan_text(text)
+        for k in totals:
+            totals[k] += r[k]
+        for name, n in r["_fonts"].items():
+            fonts[name] = fonts.get(name, 0) + n
+        spacing.update(r["_spacing_px_values"])
+        hits = {k: r[k] for k in totals if r[k]}
+        if hits:
+            per_file[f] = hits
+
+    fired = []
+    for key, group, threshold, msg in SIGNALS:
+        if totals[key] >= threshold:
+            fired.append({"signal": key, "group": group, "count": totals[key], "threshold": threshold, "message": msg})
+    if len(spacing) > 14:
+        fired.append({"signal": "spacing_variety", "group": "consistency", "count": len(spacing), "threshold": 15,
+                      "message": f"{len(spacing)} distinct px spacing values; consolidate into a scale."})
+
+    report = {"files_scanned": len(files), "signals": fired, "totals": totals, "fonts": fonts,
+              "distinct_spacing_px": sorted(spacing, key=float), "per_file": per_file}
+
+    if a.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"DesignRange scan: {len(files)} file(s)")
+        if not fired:
+            print("No signals above threshold. (Still review the rendered page.)")
+        for s in fired:
+            print(f"  [{s['group']}] {s['signal']}: {s['count']} (threshold {s['threshold']})\n      {s['message']}")
+        if fonts:
+            print("  fonts seen: " + ", ".join(f"{k}×{v}" for k, v in sorted(fonts.items())))
+        print("Signals are prompts to justify or change, not verdicts.")
+
+    if a.fail_on:
+        if any(s["group"] == a.fail_on or a.fail_on == "any" for s in fired):
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

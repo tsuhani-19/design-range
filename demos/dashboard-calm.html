@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet — Calm overview dashboard (DesignRange demo)</title>
+<!--
+Design Brief
+- Users: team leads and mixed stakeholders · task: weekly and daily health check, follow up on issues
+- Direction: Scandinavian (rejected: Swiss, too austere for a mixed audience)
+- Layout: sidebar dashboard; "Needs attention" list leads; health tiles; deploy list
+- Type: Albert Sans headings, Nunito Sans text, tabular numbers
+- Tokens: warm white, linen, muted fjord blue accent, soft sage/blush/mustard fills behind dark text
+- Background: solid · radius 12/8 · one soft shadow, for the menu only
+- Motion: 200ms transitions; none required
+- Responsive: sidebar becomes a top bar; tiles 4 → 2 → 1; attention list stays first
+- Deliberate exceptions: tiles (cards) for service groups, which are independent units
+Fictional data.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #faf8f5; --surface-alt: #f0ece6; --raised: #ffffff; --text: #23272b; --text-muted: #5d646b; --border: #e2ddd5;
+  --accent: #3e6a8a; --accent-soft: #e3ecf2; --sage: #dfe7dc; --blush: #f3e1dc; --mustard: #f2e2b3;
+  --danger: #b42318; --warning: #8a5a00; --success: #1f7a3d;
+  --font-head: "Albert Sans", system-ui, sans-serif; --font-text: "Nunito Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 16px/1.6 var(--font-text); }
+a { color: var(--accent); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+aside.side { background: var(--surface-alt); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+.brand { font: 700 20px/1 var(--font-head); padding: 0 12px 20px; color: var(--text); }
+aside.side a { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 600; transition: background .2s ease-out; }
+aside.side a:hover { background: var(--raised); }
+aside.side a[aria-current="page"] { background: var(--raised); box-shadow: inset 3px 0 0 var(--accent); }
+.pill { font-size: 13px; background: var(--blush); color: var(--text); padding: 0 8px; border-radius: 999px; }
+main { padding: 32px clamp(16px, 4vw, 48px) 48px; max-width: 1180px; }
+.page-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+h1 { font: 700 32px/1.15 var(--font-head); letter-spacing: -.015em; margin: 0; }
+.sub { color: var(--text-muted); margin: 4px 0 0; }
+.btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--raised); color: var(--text); font: 600 15px/1 var(--font-text); cursor: pointer; }
+.btn--primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+h2 { font: 600 20px/1.3 var(--font-head); margin: 0 0 12px; display: flex; gap: 10px; align-items: center; }
+.count { font: 700 13px/1 var(--font-text); background: var(--blush); padding: 4px 8px; border-radius: 999px; }
+.attn { list-style: none; padding: 0; margin: 0 0 36px; display: grid; gap: 8px; }
+.attn li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 14px 18px; border-radius: 12px; }
+.attn li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; translate: 0 1px; }
+.attn .fault { background: var(--blush); } .attn .fault::before { background: var(--danger); }
+.attn .warn { background: var(--mustard); } .attn .warn::before { background: var(--warning); border-radius: 2px; }
+.attn .tag { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.attn a { margin-left: auto; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 36px; }
+.tile { background: var(--raised); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.tile--sage { background: var(--sage); border-color: transparent; }
+.tile__label { color: var(--text-muted); font-size: 14px; margin: 0; }
+.tile__value { font: 700 30px/1.1 var(--font-head); font-variant-numeric: tabular-nums; margin: 6px 0 2px; letter-spacing: -.01em; }
+.tile__note { font-size: 14px; margin: 0; }
+.cols { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; }
+.list { list-style: none; padding: 0; margin: 0; background: var(--raised); border: 1px solid var(--border); border-radius: 12px; }
+.list li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--border); align-items: baseline; }
+.list li:first-child { border-top: 0; }
+.list time { color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+.state { font-size: 14px; font-weight: 700; }
+.state--ok { color: var(--success); } .state--bad { color: var(--danger); } .state--warn { color: var(--warning); }
+.uptime { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; margin-top: 8px; }
+.uptime span { height: 28px; border-radius: 3px; background: #b9cbb3; }
+.uptime span.d { background: #d9a091; } .uptime span.w { background: #d8bf72; }
+.legend { font-size: 14px; color: var(--text-muted); display: flex; gap: 16px; margin-top: 8px; }
+@media (max-width: 1000px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .app { grid-template-columns: 1fr; } aside.side { flex-direction: row; overflow-x: auto; padding: 12px; } .brand { padding: 10px 12px; } .tiles { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Sections">
+    <span class="brand">Fleet</span>
+    <a href="#" aria-current="page">Overview</a><a href="#">Services</a><a href="#">Deploys</a><a href="#">Incidents <span class="pill">1</span></a><a href="#">Reports</a>
+  </aside>
+  <main>
+    <div class="page-head">
+      <div><h1>Good afternoon, Platform team</h1><p class="sub">Tuesday 9 December · production</p></div>
+      <div><button class="btn" type="button">Share report</button> <button class="btn btn--primary" type="button">Open incident</button></div>
+    </div>
+    <section aria-labelledby="attn"><h2 id="attn">Needs attention <span class="count">2</span></h2>
+      <ul class="attn">
+        <li class="fault"><span class="tag">Failing</span><strong>payments-api</strong> error rate 4.8% (normally under 0.5%) since the 14:02 deploy <a href="#">Investigate</a></li>
+        <li class="warn"><span class="tag">Slower</span><strong>search</strong> responses 38% slower than usual <a href="#">View deploy</a></li>
+      </ul>
+    </section>
+    <section aria-label="Health summary" class="tiles">
+      <div class="tile tile--sage"><p class="tile__label">Healthy services</p><p class="tile__value">38 of 41</p><p class="tile__note">Same as yesterday</p></div>
+      <div class="tile"><p class="tile__label">Deploys today</p><p class="tile__value">12</p><p class="tile__note">2 need review</p></div>
+      <div class="tile"><p class="tile__label">Error budget left</p><p class="tile__value">71%</p><p class="tile__note">30-day window</p></div>
+      <div class="tile"><p class="tile__label">Open incidents</p><p class="tile__value">1</p><p class="tile__note">Started 14:06</p></div>
+    </section>
+    <div class="cols">
+      <section aria-labelledby="dep"><h2 id="dep">Recent deploys</h2>
+        <ul class="list">
+          <li><time>14:02</time><span>payments-api · #8813</span><span class="state state--bad">Errors up</span></li>
+          <li><time>14:02</time><span>search · #8812</span><span class="state state--warn">Slower</span></li>
+          <li><time>13:20</time><span>checkout-web · #8810</span><span class="state state--ok">Healthy</span></li>
+          <li><time>11:47</time><span>notifications · #8807</span><span class="state state--ok">Healthy</span></li>
+        </ul>
+      </section>
+      <section aria-labelledby="up"><h2 id="up">Last 30 days</h2>
+        <div class="uptime" role="img" aria-label="30 days: 27 healthy, 2 degraded, 1 outage">
+          <span></span><span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="d"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="legend"><span>27 healthy</span><span>2 degraded</span><span>1 outage</span></p>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

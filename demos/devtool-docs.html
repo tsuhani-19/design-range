@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tern — Documentation-first direction (DesignRange demo)</title>
+<!--
+Design Brief
+- Direction: Swiss International structure with Editorial prose (rejected: Neo-modern, category saturated with it)
+- Layout: documentation layout (nav · content · on-this-page); the homepage is "Getting started"
+- Type: Instrument Sans (UI, headings), Newsreader (prose), JetBrains Mono (code)
+- Tokens: white, ink, muted, soft rule, conventional blue links
+- Background: solid · radius 4px on code blocks only · no shadows
+- Motion: none beyond hover and copy confirmation
+- Responsive: nav becomes a disclosure; TOC moves above content
+- Deliberate exceptions: blue links, a conventional docs affordance kept on purpose
+Fictional product.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #ffffff; --surface-alt: #f4f4f1; --text: #141414; --text-muted: #575757; --rule: #e1e1dc; --accent: #0b57d0;
+  --sans: "Instrument Sans", system-ui, sans-serif; --serif: "Newsreader", Georgia, serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 16px/1.5 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.top { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--rule); }
+header.top .in { max-width: 1320px; margin: auto; display: flex; align-items: center; gap: 24px; height: 60px; padding: 0 24px; }
+.logo { font: 700 19px/1 var(--sans); color: var(--text); text-decoration: none; letter-spacing: -.02em; }
+.ver { font: 500 12px/1 var(--mono); color: var(--text-muted); border: 1px solid var(--rule); padding: 4px 6px; border-radius: 4px; }
+.search { margin-left: auto; display: flex; align-items: center; gap: 10px; width: min(360px, 40vw); height: 36px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 4px; color: var(--text-muted); font-size: 14px; background: var(--surface-alt); }
+.search kbd { margin-left: auto; font: 500 12px/1 var(--mono); }
+header.top nav a { color: var(--text); text-decoration: none; font-weight: 500; font-size: 15px; margin-left: 16px; }
+.docs { max-width: 1320px; margin: auto; display: grid; grid-template-columns: 240px minmax(0, 1fr) 200px; gap: 56px; padding: 32px 24px 80px; }
+nav.side h2 { font: 600 12px/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin: 24px 0 8px; }
+nav.side h2:first-child { margin-top: 0; }
+nav.side ul { list-style: none; margin: 0; padding: 0; }
+nav.side a { display: block; padding: 5px 0 5px 12px; color: var(--text-muted); text-decoration: none; border-left: 1px solid var(--rule); font-size: 15px; }
+nav.side a:hover { color: var(--text); }
+nav.side a[aria-current="page"] { color: var(--text); font-weight: 600; border-left: 2px solid var(--text); padding-left: 11px; }
+article { max-width: 72ch; }
+.crumbs { font-size: 14px; color: var(--text-muted); margin: 0 0 12px; }
+article h1 { font: 700 clamp(34px, 4vw, 48px)/1.05 var(--sans); letter-spacing: -.03em; margin: 0 0 16px; }
+.lede { font: 400 22px/1.45 var(--serif); color: var(--text-muted); margin: 0 0 32px; }
+article h2 { font: 600 24px/1.2 var(--sans); letter-spacing: -.015em; margin: 48px 0 12px; padding-top: 24px; border-top: 1px solid var(--rule); }
+article p, article li { font: 400 18px/1.65 var(--serif); }
+article code:not(pre code) { font: 500 .78em/1 var(--mono); background: var(--surface-alt); padding: 2px 5px; border-radius: 4px; }
+.code { position: relative; margin: 20px 0; }
+.code pre { margin: 0; background: var(--surface-alt); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 400 14px/1.65 var(--mono); }
+.code .copy { position: absolute; top: 30px; right: 8px; font: 500 12px/1 var(--sans); background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; cursor: pointer; color: var(--text); }
+.code figcaption { font: 500 13px/1 var(--mono); color: var(--text-muted); margin-bottom: 6px; }
+.note { border-left: 3px solid var(--text); padding: 4px 0 4px 16px; margin: 24px 0; }
+.note p { margin: 0; font-size: 17px; }
+.note strong { font-family: var(--sans); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 4px; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
+.pager a { border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; text-decoration: none; color: var(--text); font-weight: 600; }
+.pager a span { display: block; font-weight: 400; font-size: 13px; color: var(--text-muted); }
+.pager a:last-child { text-align: right; }
+.pager a:hover { border-color: var(--text); }
+aside.toc { position: sticky; top: 92px; align-self: start; font-size: 14px; }
+aside.toc h2 { font: 600 12px/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin: 0 0 10px; }
+aside.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+aside.toc a { color: var(--text-muted); text-decoration: none; } aside.toc a:hover { color: var(--text); }
+@media (max-width: 1100px) {
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  nav.side { order: 1; } aside.toc { position: static; order: -1; border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; }
+  header.top nav, .search kbd { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="#">tern</a><span class="ver">v2.4</span>
+  <div class="search" role="search"><span>Search docs</span><kbd>⌘K</kbd></div>
+  <nav aria-label="Primary"><a href="#">Docs</a><a href="#">API</a><a href="#">Source</a></nav>
+</div></header>
+<div class="docs">
+  <nav class="side" aria-label="Documentation">
+    <h2>Start</h2>
+    <ul><li><a href="#" aria-current="page">Getting started</a></li><li><a href="#">Installation</a></li><li><a href="#">Configuration</a></li></ul>
+    <h2>Guides</h2>
+    <ul><li><a href="#">Authentication</a></li><li><a href="#">Pagination</a></li><li><a href="#">Errors and retries</a></li><li><a href="#">Using with React Query</a></li></ul>
+    <h2>Reference</h2>
+    <ul><li><a href="#">CLI</a></li><li><a href="#">tern.config.ts</a></li><li><a href="#">Generated types</a></li></ul>
+  </nav>
+  <article>
+    <p class="crumbs">Docs / Start</p>
+    <h1>Getting started</h1>
+    <p class="lede">Generate a typed client from your OpenAPI spec in about a minute, then call your API with autocompletion and compile-time checks.</p>
+    <h2 id="install">1. Install</h2>
+    <p>tern is a development dependency. It runs at build time and adds nothing to your bundle except the generated files.</p>
+    <figure class="code"><figcaption>terminal</figcaption><pre><code>npm i -D tern-cli</code></pre><button class="copy" type="button" aria-label="Copy install command">Copy</button></figure>
+    <h2 id="generate">2. Generate</h2>
+    <p>Point tern at a local file or a URL. It writes <code>client.ts</code> and <code>types.ts</code> to <code>src/api</code> by default.</p>
+    <figure class="code"><figcaption>terminal</figcaption><pre><code>npx tern generate ./openapi.yaml --out src/api</code></pre><button class="copy" type="button" aria-label="Copy generate command">Copy</button></figure>
+    <div class="note"><strong>Note</strong><p>Commit the generated files. <code>tern check</code> in CI fails the build when they drift from the spec.</p></div>
+    <h2 id="call">3. Call your API</h2>
+    <figure class="code"><figcaption>src/app.ts</figcaption><pre><code>import { getInvoice } from "./api/client";
+
+const invoice = await getInvoice("inv_123");
+invoice.total; // number, typed from the spec</code></pre></figure>
+    <nav class="pager" aria-label="Pagination"><a href="#"><span>Previous</span>Introduction</a><a href="#"><span>Next</span>Configuration</a></nav>
+  </article>
+  <aside class="toc" aria-labelledby="toc-h"><h2 id="toc-h">On this page</h2><ol><li><a href="#install">1. Install</a></li><li><a href="#generate">2. Generate</a></li><li><a href="#call">3. Call your API</a></li></ol></aside>
+</div>
+</body>
+</html>

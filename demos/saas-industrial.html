@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay CI — Direction B: Industrial technical (DesignRange demo)</title>
+<!--
+Design Brief
+- Direction: Industrial (rejected: Terminal, too narrow for buyers who are not hands-on)
+- Layout: command-center hero with a pipeline panel; labelled feature panels; benchmark readouts
+- Type: Barlow Condensed labels, IBM Plex Sans text, IBM Plex Mono values
+- Tokens: graphite surfaces, 1px lines, safety-orange signal, status green
+- Background: graphite with a faint 24px grid in the hero only · radius 2px · no shadows
+- Motion: pipeline bars fill once (500ms); final state under reduced motion
+- Deliberate exceptions: dark surface, because the hero depicts a running system for an audience that works in dark tools
+Fictional product. Figures are illustrative.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #16181b; --panel: #1e2125; --panel-head: #262a2f; --line: #343a41;
+  --text: #e3e6ea; --text-muted: #9aa3ad; --signal: #ff7a1a; --ok: #4cc38a; --warn: #f2c94c; --fault: #ff5c5c;
+  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 16px/1.5 var(--font-sans); }
+a { color: var(--text); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.label { font: 600 12px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.wrap { max-width: 1280px; margin: auto; padding-inline: clamp(16px, 3vw, 32px); }
+
+header.bar { border-bottom: 1px solid var(--line); }
+header.bar .wrap { display: flex; align-items: center; gap: 28px; height: 56px; }
+.logo { font: 700 22px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: flex; gap: 10px; align-items: center; }
+.logo::before { content: ""; width: 12px; height: 12px; background: var(--signal); }
+header.bar nav { display: flex; gap: 24px; } header.bar nav a { text-decoration: none; font: 600 14px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+header.bar nav a:hover { color: var(--text); }
+.env { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.hero { border-bottom: 1px solid var(--line); background-image: linear-gradient(rgb(52 58 65 / .55) 1px, transparent 1px), linear-gradient(90deg, rgb(52 58 65 / .55) 1px, transparent 1px); background-size: 24px 24px; background-color: var(--surface); }
+.hero .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 1px; padding-block: 56px; }
+.hero__copy { background: var(--surface); padding: 32px 32px 32px 0; }
+.hero h1 { font: 700 clamp(40px, 5.6vw, 80px)/.95 var(--font-label); text-transform: uppercase; letter-spacing: .01em; margin: 16px 0 20px; }
+.hero h1 em { font-style: normal; color: var(--signal); }
+.hero p.dek { color: var(--text-muted); font-size: 18px; max-width: 42ch; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; font: 700 15px/1 var(--font-label); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--line); border-radius: 2px; }
+.btn--signal { background: var(--signal); color: #111; border-color: var(--signal); }
+.btn--signal:hover { background: #ff9447; }
+.btn--ghost:hover { border-color: var(--text-muted); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 2px; min-width: 0; align-self: center; }
+.panel__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 36px; padding: 0 12px; background: var(--panel-head); border-bottom: 1px solid var(--line); }
+.status { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--font-label); letter-spacing: .08em; text-transform: uppercase; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status--ok { color: var(--ok); } .status--run { color: var(--warn); }
+.steps { list-style: none; margin: 0; padding: 16px; display: grid; gap: 10px; font: 500 13px/1 var(--font-mono); }
+.steps li { display: grid; grid-template-columns: 110px 1fr 108px; align-items: center; gap: 12px; }
+.bar { height: 10px; background: var(--surface); position: relative; border: 1px solid var(--line); }
+.bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--signal); }
+.bar.cached::after { background: var(--ok); }
+@media (prefers-reduced-motion: no-preference) { .bar::after { animation: fill .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); } }
+@keyframes fill { from { width: 0; } }
+.time { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.time b { color: var(--ok); font-weight: 500; }
+.panel__foot { display: flex; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--line); }
+.readout { font: 500 28px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.readout small { font-size: 13px; color: var(--text-muted); margin-left: 4px; }
+
+.features { padding-block: 56px; }
+.features .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); padding: 0; }
+.feature { background: var(--panel); padding: 24px; }
+.feature h2 { font: 700 26px/1 var(--font-label); text-transform: uppercase; letter-spacing: .02em; margin: 14px 0 10px; }
+.feature p { color: var(--text-muted); margin: 0 0 18px; }
+.feature dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font: 400 13px/1.4 var(--font-mono); }
+.feature dt { color: var(--text-muted); } .feature dd { margin: 0; text-align: right; }
+footer { border-top: 1px solid var(--line); padding-block: 24px; color: var(--text-muted); font-size: 14px; }
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .hero__copy { padding-right: 0; }
+  .features .wrap { grid-template-columns: 1fr; }
+  header.bar nav { display: none; }
+  .steps li { grid-template-columns: 90px 1fr; } .time { grid-column: 2; text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="#">Relay</a>
+  <nav aria-label="Primary"><a href="#">Product</a><a href="#">Docs</a><a href="#">Pricing</a><a href="#">Changelog</a></nav>
+  <div class="env"><span class="label">Region</span><span class="status status--ok">eu-west · online</span></div>
+</div></header>
+<main>
+  <section class="hero" aria-labelledby="h"><div class="wrap">
+    <div class="hero__copy">
+      <span class="label">CI / remote cache / monorepo</span>
+      <h1 id="h">Run only <em>what changed.</em></h1>
+      <p class="dek">Relay hashes every task, restores cached outputs from the nearest region and runs the rest on warm machines.</p>
+      <div class="actions"><a class="btn btn--signal" href="#">Start trial</a><a class="btn btn--ghost" href="#">Read the docs</a></div>
+    </div>
+    <div class="panel" role="figure" aria-label="Example pipeline run: 4 minutes 12 seconds, 89 percent cache hits">
+      <div class="panel__head"><span class="label">Pipeline · main · #4821</span><span class="status status--ok">Passed</span></div>
+      <ol class="steps">
+        <li><span>install</span><span class="bar cached" style="--w:6%"></span><span class="time">0:14 <b>cache</b></span></li>
+        <li><span>lint</span><span class="bar cached" style="--w:9%;--d:.05s"></span><span class="time">0:21 <b>cache</b></span></li>
+        <li><span>build:web</span><span class="bar cached" style="--w:22%;--d:.1s"></span><span class="time">0:52 <b>cache</b></span></li>
+        <li><span>build:api</span><span class="bar" style="--w:38%;--d:.15s"></span><span class="time">1:30</span></li>
+        <li><span>test:api</span><span class="bar" style="--w:64%;--d:.2s"></span><span class="time">2:31</span></li>
+        <li><span>deploy:preview</span><span class="bar" style="--w:12%;--d:.25s"></span><span class="time">0:28</span></li>
+      </ol>
+      <div class="panel__foot">
+        <div><span class="label">Wall time</span><div class="readout">4:12<small>min</small></div></div>
+        <div><span class="label">Cache hits</span><div class="readout">89<small>%</small></div></div>
+        <div><span class="label">Tasks</span><div class="readout">214<small>/ 1,204</small></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="features" aria-label="Capabilities"><div class="wrap">
+    <article class="feature"><span class="label">Module 01</span><h2>Content hashing</h2><p>Inputs, env and toolchain versions form each task key.</p>
+      <dl><dt>Hash</dt><dd>BLAKE3</dd><dt>Granularity</dt><dd>per task</dd></dl></article>
+    <article class="feature"><span class="label">Module 02</span><h2>Regional cache</h2><p>Outputs restore from the closest region, then stream.</p>
+      <dl><dt>Regions</dt><dd>illustrative</dd><dt>Eviction</dt><dd>LRU, 30 days</dd></dl></article>
+    <article class="feature"><span class="label">Module 03</span><h2>Warm runners</h2><p>Misses run on machines with toolchains already installed.</p>
+      <dl><dt>Cold start</dt><dd>&lt; 5 s (demo)</dd><dt>Arch</dt><dd>x86_64, arm64</dd></dl></article>
+  </div></section>
+</main>
+<footer><div class="wrap">Relay is a fictional product in a DesignRange demo. Direction B: Industrial technical.</div></footer>
+</body>
+</html>

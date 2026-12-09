@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DesignRange demos</title>
+<style>
+:root { --surface: #fbfaf7; --text: #141414; --muted: #5a5a55; --rule: #dedbd2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: auto; padding: 56px 24px 80px; }
+h1 { font-size: 40px; letter-spacing: -.02em; margin: 0 0 8px; }
+p.lede { color: var(--muted); max-width: 62ch; margin: 0 0 40px; }
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 40px 0 8px; }
+ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+li { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+a { color: var(--text); font-weight: 600; text-underline-offset: 3px; }
+li span { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (max-width: 640px) { li { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>DesignRange demos</h1>
+  <p class="lede">Runnable reference implementations. Each page states its Design Brief in an HTML comment at the top. Products, people and figures are fictional. These are examples of decisions, not production templates.</p>
+  <h2>SaaS landing page · one brief, three directions</h2>
+  <ul>
+    <li><a href="saas-swiss.html">Relay CI — Swiss editorial</a><span>Typography-led hero, 12-column grid, numbered sections, single red accent.</span></li>
+    <li><a href="saas-industrial.html">Relay CI — Industrial technical</a><span>Command-center hero with a pipeline panel, condensed labels, signal orange.</span></li>
+    <li><a href="saas-brutalist.html">Relay CI — Brutalist experimental</a><span>Document flow, benchmark table as hero, system fonts, zero JS.</span></li>
+  </ul>
+  <h2>Developer dashboard</h2>
+  <ul>
+    <li><a href="dashboard-command-center.html">Fleet — Command center (Industrial)</a><span>Exceptions first, service matrix table, deploy timeline, event log.</span></li>
+    <li><a href="dashboard-calm.html">Fleet — Calm overview (Scandinavian)</a><span>"Needs attention" list leads, soft tiles, readable for mixed audiences.</span></li>
+  </ul>
+  <h2>Developer tool</h2>
+  <ul>
+    <li><a href="devtool-terminal.html">tern — Terminal (paper)</a><span>Real install command and output, split-pane input/output, command index.</span></li>
+    <li><a href="devtool-docs.html">tern — Documentation-first</a><span>Docs layout as homepage: nav, prose column, on-this-page TOC.</span></li>
+  </ul>
+  <h2>Fintech application</h2>
+  <ul>
+    <li><a href="fintech-institutional.html">Harbor — Institutional clarity</a><span>Balance leads, flagged transaction, accessible forms of status.</span></li>
+    <li><a href="fintech-premium.html">Harbor Private — Luxury minimal</a><span>Spacious balance, hairline lists, deep inverse band for goals.</span></li>
+  </ul>
+  <h2>Personal portfolio</h2>
+  <ul>
+    <li><a href="portfolio-type.html">Mara Lindqvist — Experimental typography</a><span>Variable-width display, project index with axis change on hover/focus.</span></li>
+    <li><a href="portfolio-quiet.html">Mara Lindqvist — Japanese minimalism</a><span>Asymmetric column, vertical edge label, irregular gallery.</span></li>
+  </ul>
+</main>
+</body>
+</html>

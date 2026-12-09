@@ -1,0 +1,184 @@
+# DesignRange
+
+**Give AI agents a better design vocabulary.**
+
+DesignRange is an open-source [Agent Skill](https://agentskills.io) for Claude Code. It helps an agent pick a visual direction on purpose instead of falling back to the same look every time, build that direction inside your existing stack, and review the result honestly.
+
+![Eleven demo pages built from five briefs: Swiss, Industrial and Brutalist SaaS pages; two dashboards; two developer tools; two fintech apps; two portfolios](docs/screenshots/saas-swiss.jpg)
+
+```text
+/plugin marketplace add tsuhani-19/design-range
+/plugin install design-range@design-range
+```
+
+> Status: v1.0.0, first release. Tested with Claude Code only. See [Known limitations](#known-limitations).
+
+---
+
+## The problem
+
+Ask a coding agent for a landing page and you usually get the same page: centred hero, gradient headline, two buttons, three rounded feature cards, an Inter font, a violet accent, a soft shadow. Each part is fine. Chosen by habit, every time, the result looks generic and says nothing about the product.
+
+Banning those techniques doesn't fix it. A gradient is right for some products. What helps is a **range of options** to choose from, a **process** for choosing, and a **check** that the choice was made for a reason.
+
+## What DesignRange gives the agent
+
+| Part | What it is |
+| --- | --- |
+| **Decision engine** | 12 steps from product type and audience to layout, type, colour, motion and accessibility. It produces a short written Design Brief before any code. |
+| **20 visual styles** | Swiss International to Terminal to Organic. Each style file has 13 sections, a token block and a working CSS example. |
+| **33 layout patterns** | Each with when to use it, when not to, hierarchy, responsive behaviour and structure. Covers marketing pages, dashboards, editors, wizards, boards and canvases. |
+| **Design libraries** | Typography (about 20 pairings, scale, fluid type, loading), colour (token architecture, 11 strategies, OKLCH, dark mode), backgrounds (15 techniques), motion (tokens, 10 patterns, reduced motion), components, responsive design and accessibility. |
+| **Explore mode** | Three directions that differ on structure, not only colour, each with a brief and a recommendation. |
+| **Anti-repetition check** | A table of common reflexes (gradient text, glass, big radii, card grids, default accent...). The agent may use any of them if it names why. |
+| **Critique mode** | A rubric and report format that states the level of verification: rendered and inspected, or code only. |
+| **Framework adaptation** | Works with what you have: plain CSS, CSS Modules, Tailwind v3 and v4, CSS-in-JS, MUI, Chakra, Mantine, shadcn/ui, Ant Design, Vuetify. It never adds Tailwind or a component library just to apply a style. |
+| **Helper scripts (optional)** | `contrast.py` (WCAG ratios, token files), `scan_design.py` (heuristic scan for generic patterns and accessibility gaps), `screenshot.sh` (headless Chrome at desktop and mobile widths). |
+
+## How it works
+
+```text
+your request ──► Step 0: read the project (framework, tokens, components, brand)
+                 │
+                 ▼
+            Decision engine (12 steps) ──► Design Brief (10–15 lines)
+                 │                              │
+                 │                  Explore mode: 3 briefs, 1 recommended
+                 ▼
+            references/ loaded on demand: one style file, the layout
+            patterns, type, colour, motion... (not the whole library)
+                 │
+                 ▼
+            Build in your stack, tokens first
+                 │
+                 ▼
+            Anti-repetition check + critique ──► report states what was verified
+```
+
+`SKILL.md` stays short (about 160 lines). Everything else lives in `references/` and is read only when a step needs it, so the skill costs little context until it is used.
+
+## Modes
+
+| Mode | Say something like | You get |
+| --- | --- | --- |
+| Build | "Build the pricing page" | A Design Brief, then the implementation |
+| Explore | "Show me three directions for the homepage" | Three structurally different briefs (and optional prototypes), one recommended |
+| Critique | "Review the dashboard UI" | A scored report with fixes, and a statement of how it was verified |
+| Refine | "Make this feel less generic" | Targeted changes that keep what works |
+| Quick | "Style this settings form" | Minimal brief, straight to code |
+
+If you name a style, a brand, a reference site or a design system, DesignRange follows it and fills only the gaps.
+
+## Install
+
+Three routes. Use one. Full steps, updates, uninstall and troubleshooting are in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+**Claude Code plugin**
+
+```text
+/plugin marketplace add tsuhani-19/design-range
+/plugin install design-range@design-range
+```
+
+**skills CLI ([skills.sh](https://skills.sh))**
+
+```bash
+npx skills add tsuhani-19/design-range --skill design-range -a claude-code
+```
+
+**Manual**
+
+```bash
+git clone https://github.com/tsuhani-19/design-range.git
+cp -R design-range/skills/design-range ~/.claude/skills/design-range
+```
+
+## Usage examples
+
+```text
+Build a landing page for Relay, a CI service for monorepos. Audience: staff engineers.
+
+Explore three directions for my portfolio. I'm a type designer.
+
+Critique src/app/(dashboard)/page.tsx. Focus on hierarchy and density.
+
+Restyle the settings screen. We use MUI; keep it.
+
+Use a Swiss International style for the docs homepage.
+```
+
+Claude loads the skill on its own for design work. To call it directly, use `/design-range:design-range` (plugin install) or `/design-range` (manual or skills CLI install).
+
+## Styles
+
+Swiss International · Editorial · Brutalist · Neo-brutalist · Luxury Minimal · Japanese Minimalism · Bauhaus · Art Deco · Industrial · Retro-futurism · Organic · Maximalist · Monochromatic · Corporate Institutional · Neo-modern SaaS · Terminal · Scandinavian · Contemporary Magazine · Experimental Typography · Architectural Minimalism
+
+Each lives in [`skills/design-range/references/styles/`](skills/design-range/references/styles/). [`visual-styles.md`](skills/design-range/references/visual-styles.md) maps product categories to strong, risky and usually-wrong styles.
+
+## Demos
+
+Eleven static pages built from five briefs show what "different directions" means in practice. Open [`demos/index.html`](demos/index.html), or:
+
+```bash
+python3 -m http.server 8000 --directory demos
+```
+
+| | | |
+| --- | --- | --- |
+| ![Industrial SaaS landing page](docs/screenshots/saas-industrial.jpg) | ![Brutalist SaaS landing page](docs/screenshots/saas-brutalist.jpg) | ![Command-center dashboard](docs/screenshots/dashboard-command-center.jpg) |
+| SaaS · Industrial | SaaS · Brutalist | Dashboard · Industrial |
+| ![Calm Scandinavian dashboard](docs/screenshots/dashboard-calm.jpg) | ![Terminal-style developer tool](docs/screenshots/devtool-terminal.jpg) | ![Documentation-style developer tool](docs/screenshots/devtool-docs.jpg) |
+| Dashboard · Scandinavian | Dev tool · Terminal | Dev tool · Swiss + Editorial |
+| ![Institutional fintech](docs/screenshots/fintech-institutional.jpg) | ![Premium fintech](docs/screenshots/fintech-premium.jpg) | ![Typographic portfolio](docs/screenshots/portfolio-type.jpg) |
+| Fintech · Institutional | Fintech · Luxury Minimal | Portfolio · Experimental Type |
+
+All products, people and figures in the demos are fictional. The demos were written by hand while developing the skill. They show the intended range; they are not unedited agent output.
+
+## Repository layout
+
+```text
+design-range/
+├── .claude-plugin/          plugin.json + marketplace.json (Claude Code plugin)
+├── skills/design-range/     the skill itself; this folder is what gets installed
+│   ├── SKILL.md             entry point: modes, decision engine, rules
+│   ├── references/          styles/, layouts, type, colour, motion, critique...
+│   ├── examples/            worked briefs + code for 5 product categories
+│   └── scripts/             optional helpers (Python 3, Chrome)
+├── demos/                   11 runnable HTML demos
+├── docs/                    installation, testing, research, publishing, roadmap
+└── tests/                   repo validator, script tests, brief fixtures
+```
+
+## Testing
+
+```bash
+./tests/run_all.sh
+```
+
+This runs the repository validator (structure, metadata, links, style and layout completeness, CSS and HTML sanity, install docs), unit tests for the helper scripts, and `claude plugin validate` if the Claude CLI is installed. What was tested, what was found, and what was not tested are in [docs/TESTING.md](docs/TESTING.md).
+
+## Known limitations
+
+- **No measured quality benchmark yet.** A baseline-versus-skill comparison protocol and six test briefs are in [`tests/fixtures/briefs/`](tests/fixtures/briefs/), but the comparison has not been run. No claim is made that the skill measurably improves output.
+- **Tested with Claude Code only.** Other agents that read Agent Skills may work; they have not been tried.
+- **The scanner is heuristic.** `scan_design.py` counts patterns with regular expressions. It is a prompt for review, not a verdict, and it will flag deliberate choices.
+- **Visual verification needs a browser.** Without Chrome or Chromium, critique falls back to code review, and the report says so.
+- **Demos** were checked in headless Chrome only, not Safari or Firefox, and load fonts from Google Fonts.
+
+## Related projects
+
+DesignRange was designed after reading these projects; see [docs/COMPETITOR_RESEARCH.md](docs/COMPETITOR_RESEARCH.md) for what each does well and where DesignRange differs. No code, text or assets were copied.
+
+- Anthropic's frontend-design skill (mindset and anti-default instincts)
+- UI/UX Pro Max (large searchable design database)
+- Taste Skill (rendered verification for company websites)
+- Hallmark (curated themes with lint and multi-width render checks)
+- Impeccable (design commands and a deterministic detector for AI-design tells)
+
+## Contributing
+
+New styles, layout patterns, framework notes and test results are welcome. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Ideas for v2 are in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Suhani

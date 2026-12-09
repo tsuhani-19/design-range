@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay CI — Direction C: Brutalist experimental (DesignRange demo)</title>
+<!--
+Design Brief
+- Direction: Brutalist (rejected: Neo-brutalist, too playful for the claim)
+- Layout: document flow; giant headline; the benchmark table is the hero; bordered link-list navigation
+- Type: Times New Roman (display, system) + ui-monospace (everything else); no web fonts at all
+- Tokens: white, black, browser-default blue/purple links, yellow highlight
+- Background: solid white · 2px black borders · radius 0 · no shadows
+- Motion: none; links invert on hover
+- Deliberate exceptions: default link colours, kept on purpose as part of the direction
+Fictional product. Figures are illustrative.
+-->
+<style>
+:root { --surface: #ffffff; --surface-alt: #ececec; --text: #000000; --link: #0000ee; --link-visited: #551a8b; --highlight: #ffff00; --border: #000000; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; background: var(--surface); color: var(--text); font: 16px/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; max-width: 1100px; }
+a { color: var(--link); } a:visited { color: var(--link-visited); }
+a:hover { background: var(--text); color: var(--surface); text-decoration: none; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+nav.box { border: 2px solid var(--border); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+nav.box strong { margin-right: 12px; }
+h1 { font: 400 clamp(56px, 13vw, 190px)/.86 "Times New Roman", Times, serif; margin: 32px 0 24px; letter-spacing: -.02em; }
+.lede { font-size: 18px; max-width: 60ch; }
+mark { background: var(--highlight); color: #000; padding: 0 2px; }
+table { border-collapse: collapse; width: 100%; margin: 24px 0; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: 6px 0; }
+th, td { border: 2px solid var(--border); padding: 8px 10px; text-align: left; }
+th { background: var(--text); color: var(--surface); font-weight: 700; }
+td.num, th.num { text-align: right; }
+tr.us td { font-weight: 700; font-size: 20px; }
+.scroll { overflow-x: auto; }
+.cta { font-size: 20px; display: flex; gap: 24px; flex-wrap: wrap; margin: 24px 0 40px; }
+.box { border: 2px solid var(--border); padding: 12px; margin-bottom: -2px; }
+.box__label { display: inline-block; background: var(--text); color: var(--surface); padding: 0 6px; font-weight: 700; margin-bottom: 8px; }
+pre { margin: 0; white-space: pre-wrap; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.cols .box { margin-right: -2px; }
+footer { margin-top: 40px; border-top: 2px solid var(--border); padding-top: 8px; }
+</style>
+</head>
+<body>
+<nav class="box" aria-label="Primary"><strong>RELAY</strong><a href="#">docs</a><a href="#">pricing</a><a href="#">changelog</a><a href="#">source</a><a href="#">sign in</a></nav>
+<main>
+  <h1>Your CI is slow.<br>Ours isn't.</h1>
+  <p class="lede">Relay is CI with a remote cache. It hashes every task in your monorepo and only runs <mark>what changed</mark>. That's the whole product.</p>
+  <div class="scroll">
+    <table>
+      <caption>Median pipeline minutes, 1,200-package monorepo. Illustrative numbers for a fictional product.</caption>
+      <thead><tr><th scope="col">setup</th><th scope="col" class="num">cold</th><th scope="col" class="num">warm</th><th scope="col">you wait</th></tr></thead>
+      <tbody>
+        <tr><td>typical hosted CI</td><td class="num">38:20</td><td class="num">31:05</td><td>a coffee and a meeting</td></tr>
+        <tr><td>self-hosted + local cache</td><td class="num">29:48</td><td class="num">17:30</td><td>a coffee</td></tr>
+        <tr class="us"><td><mark>relay</mark></td><td class="num">12:40</td><td class="num">4:12</td><td>not long</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cta"><a href="#">[ start trial ]</a> <a href="#">[ read the docs ]</a> <a href="#">[ see the source ]</a></p>
+  <div class="cols">
+    <section class="box"><span class="box__label">HOW</span><p>Hash inputs. Look up cache. Restore or run. Share with every branch.</p></section>
+    <section class="box"><span class="box__label">SETUP</span><pre><code>runner: turbo
+cache: remote
+tasks: [build, test]</code></pre></section>
+    <section class="box"><span class="box__label">PRICE</span><p>Per build minute saved. If we don't make it faster, you don't pay. (Demo copy.)</p></section>
+  </div>
+</main>
+<footer>Relay is a fictional product in a DesignRange demo. Direction C: Brutalist experimental. This page loads zero web fonts and zero JavaScript.</footer>
+</body>
+</html>

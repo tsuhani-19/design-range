@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor — Account overview, institutional clarity (DesignRange demo)</title>
+<!--
+Design Brief
+- Product / users / task: savings and current account app · everyday customers, often on phones · know the balance, spot problems, move money
+- Hierarchy: 1) available balance 2) move money 3) transactions with anything unusual flagged 4) goals
+- Direction: Corporate Institutional, softened (rejected: Neo-modern, less reassuring for savers)
+- Layout: header + two columns on desktop (balance & transactions | goals), single column on mobile
+- Type: Source Sans 3 700/400, tabular numerals
+- Tokens: white, cool neutral, institutional blue, status colours reserved for meaning, high-visibility focus
+- Background: solid · radius 6px · no shadows on surfaces
+- Motion: none beyond state changes
+- Deliberate exceptions: none
+Fictional bank, fictional data.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #ffffff; --surface-alt: #f3f5f8; --text: #1b2430; --text-muted: #4f5b6b; --border: #c9d1dc;
+  --primary: #0b4f8a; --primary-hover: #093f6e; --success: #1f7a3d; --warning: #8a5a00; --warning-bg: #fff4e5; --focus: #ffbf47;
+  --sans: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-alt); color: var(--text); font: 400 18px/1.5 var(--sans); }
+a { color: var(--primary); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--text); }
+.skip { position: absolute; left: -9999px; } .skip:focus { left: 16px; top: 16px; background: var(--focus); color: #000; padding: 8px 12px; z-index: 3; }
+header.top { background: var(--primary); color: #fff; }
+header.top .in { max-width: 1120px; margin: auto; padding: 0 24px; display: flex; align-items: center; gap: 24px; height: 64px; }
+.logo { font-weight: 700; font-size: 22px; color: #fff; text-decoration: none; letter-spacing: -.01em; }
+header.top nav { display: flex; gap: 4px; margin-left: 16px; }
+header.top nav a { color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 17px; }
+header.top nav a[aria-current="page"] { background: rgb(255 255 255 / .16); }
+header.top .user { margin-left: auto; font-size: 16px; }
+main { max-width: 1120px; margin: auto; padding: 32px 24px 64px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 24px; }
+h1, h2 { margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+.balance__label { margin: 0; color: var(--text-muted); font-weight: 600; }
+.balance__amount { margin: 6px 0 4px; font-weight: 700; font-size: clamp(44px, 8vw, 64px); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.balance__amount .small { font-size: .5em; font-weight: 600; vertical-align: .62em; }
+.balance__meta { color: var(--text-muted); font-size: 16px; margin: 0 0 20px; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 6px; font: 600 18px/1 var(--sans); text-decoration: none; border: 2px solid var(--primary); }
+.btn--primary { background: var(--primary); color: #fff; } .btn--primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn--secondary { background: var(--surface); color: var(--primary); } .btn--secondary:hover { background: var(--surface-alt); }
+.notice { display: flex; gap: 12px; background: var(--warning-bg); border: 1px solid #e8c48a; border-left: 6px solid var(--warning); border-radius: 6px; padding: 14px 16px; margin-top: 24px; }
+.notice p { margin: 0; } .notice strong { display: block; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; }
+th, td { text-align: left; padding: 14px 8px; border-bottom: 1px solid var(--border); }
+thead th { font-size: 15px; color: var(--text-muted); font-weight: 600; padding-top: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td .desc { display: block; font-size: 15px; color: var(--text-muted); }
+.pos { color: var(--success); font-weight: 600; }
+tr.flag { background: var(--warning-bg); } tr.flag td:first-child { box-shadow: inset 4px 0 0 var(--warning); }
+.tag { display: inline-block; font-size: 14px; font-weight: 700; color: var(--warning); border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; margin-left: 6px; }
+.goal { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.goal:last-of-type { border-bottom: 0; }
+.goal__row { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.goal__row span:last-child { color: var(--text-muted); }
+progress { width: 100%; height: 10px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 5px; background: var(--surface-alt); margin-top: 8px; }
+progress::-webkit-progress-bar { background: var(--surface-alt); border-radius: 5px; }
+progress::-webkit-progress-value { background: var(--primary); border-radius: 5px; }
+progress::-moz-progress-bar { background: var(--primary); border-radius: 5px; }
+.stack { display: grid; gap: 24px; align-content: start; }
+footer { grid-column: 1 / -1; font-size: 15px; color: var(--text-muted); }
+@media (max-width: 880px) {
+  main { grid-template-columns: 1fr; padding: 20px 16px 48px; }
+  header.top nav { display: none; }
+  thead { display: none; } td.date { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="in"><a class="logo" href="#">Harbor</a>
+  <nav aria-label="Primary"><a href="#" aria-current="page">Accounts</a><a href="#">Payments</a><a href="#">Savings</a><a href="#">Help</a></nav>
+  <span class="user">Signed in as Sam Okafor</span></div></header>
+<main id="main">
+  <div class="stack">
+    <section class="panel" aria-labelledby="bal">
+      <p class="balance__label" id="bal">Current account · ending 4417</p>
+      <p class="balance__amount"><span class="small">£</span>2,481<span class="small">.36</span></p>
+      <p class="balance__meta">Available balance. Includes £150.00 overdraft not used.</p>
+      <div class="actions"><a class="btn btn--primary" href="#">Move money</a><a class="btn btn--secondary" href="#">Pay someone</a></div>
+      <div class="notice" role="note"><p><strong>We noticed a payment you might not recognise</strong>£129.00 to PAYSRV*8812 today. <a href="#">Review this payment</a></p></div>
+    </section>
+    <section class="panel" aria-labelledby="tx">
+      <h2 id="tx">Recent transactions</h2>
+      <table>
+        <thead><tr><th scope="col" class="date">Date</th><th scope="col">Description</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody>
+          <tr class="flag"><td class="date">Today</td><td>PAYSRV*8812 <span class="tag">Check</span><span class="desc">Card ending 4417 · online</span></td><td class="num">−£129.00</td></tr>
+          <tr><td class="date">Today</td><td>Northside Grocers<span class="desc">Card · contactless</span></td><td class="num">−£42.18</td></tr>
+          <tr><td class="date">Mon 8 Dec</td><td>Salary · Acme Ltd<span class="desc">Bank transfer</span></td><td class="num pos">+£2,350.00</td></tr>
+          <tr><td class="date">Mon 8 Dec</td><td>City Transit<span class="desc">Monthly pass</span></td><td class="num">−£96.00</td></tr>
+          <tr><td class="date">Sun 7 Dec</td><td>To Rainy day savings<span class="desc">Standing order</span></td><td class="num">−£200.00</td></tr>
+        </tbody>
+      </table>
+      <p><a href="#">See all transactions</a></p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-labelledby="goals">
+      <h2 id="goals">Savings goals</h2>
+      <div class="goal"><div class="goal__row"><span>Rainy day</span><span>£3,200 of £5,000</span></div><progress max="5000" value="3200" aria-label="Rainy day: 64 percent saved">64%</progress></div>
+      <div class="goal"><div class="goal__row"><span>Lisbon trip</span><span>£610 of £1,200</span></div><progress max="1200" value="610" aria-label="Lisbon trip: 51 percent saved">51%</progress></div>
+      <div class="goal"><div class="goal__row"><span>New laptop</span><span>£180 of £1,400</span></div><progress max="1400" value="180" aria-label="New laptop: 13 percent saved">13%</progress></div>
+      <p><a href="#">Add a goal</a></p>
+    </section>
+    <section class="panel" aria-labelledby="help"><h2 id="help">Need help?</h2><p>Call us on 0800 000 0000 (demo number) or <a href="#">message us</a>. We answer within 10 minutes, 7am to 11pm.</p></section>
+  </div>
+  <footer>Harbor is a fictional bank in a DesignRange demo. Direction: Corporate Institutional, softened.</footer>
+</main>
+</body>
+</html>
