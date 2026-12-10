@@ -94,3 +94,12 @@ These requirements apply to every direction. A style that cannot meet them must 
 - Automated: axe DevTools, Lighthouse accessibility audit, or `npx @axe-core/cli <url>` if available. Automated tools catch roughly a third of issues; manual checks still matter.
 - Screen reader smoke test where possible (VoiceOver: Cmd+F5; NVDA on Windows).
 - Zoom to 200%/400%; emulate `prefers-reduced-motion` and `forced-colors` in DevTools (Rendering panel).
+
+## Glass, gradient and image backgrounds
+
+Text on a translucent or graded surface has no single contrast ratio, so test the worst point behind it.
+
+1. Blend the surface over the background colour at its lightest, middle and darkest points (for a 72% white glass: `rgb = 255 * 0.72 + bg * 0.28` per channel).
+2. Run `python3 scripts/contrast.py "<text hex>" "<blended hex>"` for each point; the lowest ratio is the one that counts.
+3. If it falls under 4.5:1 for body text (3:1 for large text), raise the backing opacity or darken the text. Do not shrink or thin the type to compensate.
+4. White text on a 25% white glass over a pastel gradient measured 1.56:1 in testing, well below the floor; dark ink on a 72% white glass measured 8.2:1 or better.

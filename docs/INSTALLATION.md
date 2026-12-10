@@ -10,7 +10,7 @@ DesignRange is a single [Agent Skill](https://agentskills.io) (`skills/design-ra
 
 Every command below uses the GitHub path `tsuhani-19/design-range`. Until the repository is published there, use a local path instead; each section shows how.
 
-Requirements: Claude Code for routes 1 and 3; Node.js 18 or newer for route 2. The helper scripts in `scripts/` need Python 3.9+ (standard library only), and `screenshot.sh` needs Chrome or Chromium. The skill still works without them; Claude then reviews code only and says so.
+Requirements: Claude Code for routes 1 and 3; Node.js 18 or newer for route 2. The helper scripts in `scripts/` need Python 3.9+ (standard library only), `screenshot.sh` needs Chrome or Chromium, and `check_render.py` needs `pip install playwright` plus a Chromium or Chrome. The skill still works without them; Claude then reviews code only and says so.
 
 ---
 
@@ -178,6 +178,7 @@ rm -rf .claude/skills/design-range        # project
    ```bash
    python3 ~/.claude/skills/design-range/scripts/contrast.py "#1a1a1a" "#ffffff"
    python3 ~/.claude/skills/design-range/scripts/scan_design.py src/
+   python3 ~/.claude/skills/design-range/scripts/check_render.py index.html
    ```
 
 ## Troubleshooting

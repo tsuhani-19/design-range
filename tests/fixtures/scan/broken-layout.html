@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<!-- Regression fixture: reproduces two real bugs found while testing DesignRange.
+     1. display:contents wrapper between a grid and its subgrid children collapses the layout.
+     2. `font:` shorthand with `inherit` is invalid, so the whole declaration is dropped.
+     Also: no lang attribute and no viewport meta. Do not "fix" this file. -->
+<head>
+<meta charset="UTF-8">
+<title>Broken layout fixture</title>
+<style>
+:root { --surface: #ffffff; --text: #111111; --accent: #c8190f; }
+body { background: var(--surface); color: var(--text); font-family: sans-serif; }
+.page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: 0 32px; }
+section { display: grid; grid-template-columns: subgrid; border-top: 1px solid var(--text); padding: 16px 0 48px; }
+.idx { grid-column: 1 / 3; }
+.body { grid-column: 3 / -1; }
+h2 { font-size: 40px; line-height: 1; margin: 0 0 24px; }
+.btn { background: var(--text); color: var(--surface); border: 0; padding: 14px 22px; font: 600 17px/1 inherit; }
+</style>
+</head>
+<body>
+<div class="page">
+  <main style="display:contents">
+    <section><div class="idx">01 · Pipeline</div><div class="body"><h2>Same pull request, cold versus warm.</h2><p>Illustrative only.</p></div></section>
+    <section><div class="idx">02 · Benchmarks</div><div class="body"><h2>Where the minutes go.</h2><p>Illustrative only.</p></div></section>
+    <section><div class="idx">03 · Config</div><div class="body"><h2>One file, no cache plumbing.</h2><button class="btn">Start a trial</button></div></section>
+  </main>
+</div>
+</body>
+</html>

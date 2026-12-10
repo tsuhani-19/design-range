@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+Design Brief
+- Product / users / primary task: Harbor, consumer savings app. Mostly phone users checking in briefly. Primary task: see balance, then move money.
+- Hierarchy: 1) balance 2) one primary action: Transfer 3) goals 4) recent transactions · shape: narrative stack
+- Direction: Scandinavian, because trust + warmth suit consumer savings (matrix: Fintech consumer app). Rejected: Neo-modern violet gradient card (crypto-style, signals speculation not saving).
+- Layout: single column, mobile-first, max 480px. Balance as a type moment, not a gradient card. Goals use soft sage/blush fills (independent units, so cards are justified).
+- Type: Figtree 400/600/700, scale 14/16/20/48. Tabular numerals on every amount.
+- Tokens: warm white surface, fjord-blue accent used for the one primary action. Red is reserved for problems (none shown); outgoing payments are neutral ink, incoming marked with +.
+- Background: solid warm white. Radius 12/8. Shadows: none.
+- Motion: 150ms colour transitions only.
+- Responsive: designed at 390px; touch targets >= 44px.
+- Deliberate exceptions to the reflex list: none. Names and amounts are placeholders.
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor — Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --surface:#faf8f5; --surface-alt:#f0ece6; --surface-raised:#ffffff;
+  --text:#23272b; --text-muted:#5d646b; --border:#e2ddd5;
+  --accent:#3e6a8a; --accent-contrast:#ffffff; --accent-soft:#e3ecf2;
+  --sage:#dfe7dc; --blush:#f3e1dc; --positive:#2f6b4f; --focus-ring:#3e6a8a;
+  --r-sm:8px; --r-md:12px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--surface);color:var(--text);font:400 16px/1.6 "Figtree","Nunito Sans",system-ui,sans-serif;max-width:480px;margin:0 auto;padding:20px 20px 40px}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+header b{font-size:18px;letter-spacing:-.01em}
+header span{color:var(--text-muted);font-size:14px}
+.balance{padding:28px 0 20px}
+.balance .l{color:var(--text-muted);font-size:14px}
+.balance .v{font-size:52px;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.balance .v small{font-size:28px;color:var(--text-muted);font-weight:600}
+.balance .d{color:var(--positive);font-size:14px;font-weight:600;margin-top:4px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;background:var(--accent);color:var(--accent-contrast);border:0;border-radius:var(--r-sm);font-family:inherit;font-weight:600;font-size:17px;line-height:1;cursor:pointer;transition:background .15s ease-out}
+.btn:hover{background:color-mix(in srgb,var(--accent),black 12%)}
+h2{font-size:20px;letter-spacing:-.01em;margin:32px 0 12px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goal{border-radius:var(--r-md);padding:16px;min-height:44px}
+.goal.sage{background:var(--sage)} .goal.blush{background:var(--blush)}
+.goal b{display:block;font-size:15px}
+.goal .amt{font-size:22px;font-weight:700;margin:8px 0 10px}
+.track{height:6px;background:rgba(35,39,43,.15);border-radius:3px}
+.track i{display:block;height:100%;background:var(--text);border-radius:3px}
+.goal small{display:block;color:var(--text);font-size:13px;margin-top:8px}
+ul{list-style:none;padding:0;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface-raised)}
+li{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--border)}
+li:last-child{border:0}
+li .who{font-weight:600} li .when{display:block;font-size:13px;color:var(--text-muted);font-weight:400}
+li .amt{font-weight:600}
+li .amt.in{color:var(--positive)}
+.all{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<header><b>Harbor</b><span>Good morning, Maya</span></header>
+<main>
+<section class="balance" aria-labelledby="bal">
+  <div class="l" id="bal">Total savings</div>
+  <div class="v num">$12,480<small>.55</small></div>
+  <div class="d num">+$38.20 interest this month</div>
+</section>
+<button class="btn" type="button">Transfer money</button>
+
+<h2>Goals</h2>
+<div class="goals">
+  <div class="goal sage"><b>Holiday</b><div class="amt num">$1,860</div><div class="track" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Holiday goal"><i style="width:62%"></i></div><small class="num">62% of $3,000</small></div>
+  <div class="goal blush"><b>House deposit</b><div class="amt num">$8,500</div><div class="track" role="progressbar" aria-valuenow="34" aria-valuemin="0" aria-valuemax="100" aria-label="House deposit goal"><i style="width:34%"></i></div><small class="num">34% of $25,000</small></div>
+</div>
+
+<h2>Recent activity</h2>
+<ul>
+  <li><span class="who">Grocery Mart<span class="when">Today</span></span><span class="amt num">−$64.20</span></li>
+  <li><span class="who">Salary<span class="when">Yesterday</span></span><span class="amt in num">+$3,200.00</span></li>
+  <li><span class="who">Corner Café<span class="when">Monday</span></span><span class="amt num">−$4.80</span></li>
+  <li><span class="who">Streamly<span class="when">Sunday</span></span><span class="amt num">−$12.99</span></li>
+</ul>
+<a class="all" href="#">See all activity</a>
+</main>
+</body>
+</html>

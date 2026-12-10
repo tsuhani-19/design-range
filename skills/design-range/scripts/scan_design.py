@@ -9,7 +9,11 @@ nobody can explain is not.
 Usage:
   scan_design.py <file-or-dir> [...]           # human-readable report
   scan_design.py src/ --json                   # machine-readable
-  scan_design.py src/ --fail-on accessibility  # exit 1 if any signal in that group fires
+  scan_design.py src/ --fail-on accessibility  # exit 1 if any signal in that group fires (reflex|consistency|accessibility|correctness|any)
+
+Groups: reflex (justify or change), consistency (tokens, spacing, numerals), accessibility (floor),
+correctness (CSS that is probably broken). A clean scan does NOT mean a correct page: layout bugs only show
+up when the page is rendered (see check_render.py and screenshot.sh).
 
 Exit codes: 0 = scan completed, 1 = --fail-on group fired, 2 = usage error / nothing scanned.
 """
@@ -44,6 +48,28 @@ def gradient_calls(text):
             depth += {"(": 1, ")": -1}.get(text[i], 0)
             i += 1
         yield text[m.end():i - 1]
+
+
+HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b")
+TOKEN_BLOCK_RE = re.compile(r"(?:^|})\s*(?::root|html|\.dark|\.light|\[data-theme[^\]]*\]|\[data-mode[^\]]*\])[^{}]*\{[^{}]*\}", re.I)
+CUSTOM_PROP_RE = re.compile(r"--[\w-]+\s*:[^;}{]*[;}]?")
+
+
+def style_text(text):
+    """CSS inside <style> tags and style="" attributes for HTML; the whole text for CSS-like files."""
+    if "<html" in text.lower() or "<style" in text.lower():
+        blocks = re.findall(r"<style[^>]*>(.*?)</style>", text, re.I | re.S)
+        blocks += re.findall(r"style\s*=\s*\"([^\"]*)\"", text, re.I)
+        return "\n".join(blocks)
+    return text
+
+
+def raw_hex_in_components(text):
+    """Hex colours used outside token declarations (:root / theme blocks / --custom-properties)."""
+    css = re.sub(r"/\*.*?\*/", "", style_text(text), flags=re.S)
+    css = TOKEN_BLOCK_RE.sub("}", css)
+    css = CUSTOM_PROP_RE.sub("", css)
+    return len(HEX_RE.findall(css))
 
 
 def scan_text(text):
@@ -85,6 +111,23 @@ def scan_text(text):
     outline_none = count(r"outline\s*:\s*(?:none|0)\b", text) + count(r"\boutline-none\b", text)
     has_focus_visible = bool(re.search(r":focus-visible|focus-visible:", text, re.I))
     s["outline_removed_without_focus_visible"] = outline_none if (outline_none and not has_focus_visible) else 0
+    # Correctness: CSS that is probably silently broken.
+    # `font: 600 17px/1 inherit` is invalid (inherit is only legal as the sole value), so the browser drops the whole rule.
+    s["invalid_font_shorthand"] = sum(
+        1 for v in re.findall(r"(?<![-\w])font\s*:\s*([^;}{\"']*)", text, re.I)
+        if re.search(r"\binherit\b", v, re.I) and re.sub(r"!important", "", v, flags=re.I).strip().lower() != "inherit")
+    # subgrid needs a real grid parent; a display:contents wrapper in between collapses the layout.
+    s["subgrid_with_display_contents"] = 1 if (re.search(r"\bsubgrid\b", text, re.I) and re.search(r"display\s*:\s*contents", text, re.I)) else 0
+    is_html = bool(re.search(r"<html[\s>]", text, re.I))
+    s["missing_viewport_meta"] = 1 if (is_html and not re.search(r"<meta[^>]+name\s*=\s*[\"']viewport", text, re.I)) else 0
+    s["missing_lang"] = 1 if (is_html and not re.search(r"<html[^>]*\blang\s*=", text, re.I)) else 0
+    # Consistency: raw hex in component rules instead of semantic tokens.
+    s["raw_hex_in_components"] = raw_hex_in_components(text)
+    # Accessibility / consistency flags decided across the whole scan (see main): file-level facts only.
+    s["_interactive"] = bool(re.search(r"<(?:button|a\s|input|select|textarea)\b|\bonClick\b|@click", text, re.I))
+    s["_focus_style"] = bool(re.search(r":focus-visible|:focus\b|focus-visible:|focus:", text, re.I))
+    s["_table"] = bool(re.search(r"<table\b|<Table\b", text))
+    s["_tabular"] = bool(re.search(r"tabular-nums|\btnum\b", text, re.I))
     s["_fonts"] = fonts
     return s
 
@@ -105,6 +148,13 @@ SIGNALS = [
     ("arbitrary_spacing", "consistency", 3, "Arbitrary spacing values: map to the spacing scale."),
     ("motion_without_reduced_motion", "accessibility", 1, "Motion present but no prefers-reduced-motion handling."),
     ("outline_removed_without_focus_visible", "accessibility", 1, "Focus outline removed without a :focus-visible replacement."),
+    ("no_focus_style", "accessibility", 1, "Interactive elements but no :focus-visible/:focus style anywhere in the scan: define a visible focus ring."),
+    ("missing_lang", "accessibility", 1, "<html> has no lang attribute (screen readers and hyphenation need it)."),
+    ("no_tabular_numerals", "consistency", 1, "A table but no tabular-nums anywhere: numeric columns will not align."),
+    ("raw_hex_in_components", "consistency", 8, "Many raw hex colours outside token blocks: reference semantic tokens (var(--accent)) instead."),
+    ("invalid_font_shorthand", "correctness", 1, "font: shorthand containing `inherit` among other values is invalid and the whole declaration is dropped. Use font-family/size/weight separately."),
+    ("subgrid_with_display_contents", "correctness", 1, "subgrid together with display:contents: a contents wrapper is not a grid parent, so subgrid children collapse. Make the wrapper a grid or place children directly."),
+    ("missing_viewport_meta", "correctness", 1, "No <meta name=\"viewport\">: mobile browsers will render at desktop width."),
 ]
 
 
@@ -124,11 +174,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Heuristic scan for repetitive/default UI signals.")
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--fail-on", choices=["reflex", "consistency", "accessibility", "any"],
+    ap.add_argument("--fail-on", choices=["reflex", "consistency", "accessibility", "correctness", "any"],
                     help="exit 1 if a signal in this group fires (for CI)")
     a = ap.parse_args(argv)
 
     totals = {k: 0 for k, *_ in SIGNALS}
+    any_interactive = any_focus = any_table = any_tabular = False
     per_file = {}
     fonts = {}
     spacing = set()
@@ -143,15 +194,20 @@ def main(argv=None):
         except OSError:
             continue
         r = scan_text(text)
+        any_interactive |= r["_interactive"]; any_focus |= r["_focus_style"]
+        any_table |= r["_table"]; any_tabular |= r["_tabular"]
         for k in totals:
-            totals[k] += r[k]
+            if k in r:
+                totals[k] += r[k]
         for name, n in r["_fonts"].items():
             fonts[name] = fonts.get(name, 0) + n
         spacing.update(r["_spacing_px_values"])
-        hits = {k: r[k] for k in totals if r[k]}
+        hits = {k: r[k] for k in totals if r.get(k)}
         if hits:
             per_file[f] = hits
 
+    totals["no_focus_style"] = 1 if (any_interactive and not any_focus) else 0
+    totals["no_tabular_numerals"] = 1 if (any_table and not any_tabular) else 0
     fired = []
     for key, group, threshold, msg in SIGNALS:
         if totals[key] >= threshold:

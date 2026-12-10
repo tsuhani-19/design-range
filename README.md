@@ -11,7 +11,7 @@ DesignRange is an open-source [Agent Skill](https://agentskills.io) for Claude C
 /plugin install design-range@design-range
 ```
 
-> Status: v1.0.0, first release. Tested with Claude Code only. See [Known limitations](#known-limitations).
+> Status: v1.1.0. Tested with Claude Code only. A first baseline-versus-skill pilot is in [docs/baseline-comparison](docs/baseline-comparison/README.md). See [Known limitations](#known-limitations).
 
 ---
 
@@ -33,7 +33,7 @@ Banning those techniques doesn't fix it. A gradient is right for some products. 
 | **Anti-repetition check** | A table of common reflexes (gradient text, glass, big radii, card grids, default accent...). The agent may use any of them if it names why. |
 | **Critique mode** | A rubric and report format that states the level of verification: rendered and inspected, or code only. |
 | **Framework adaptation** | Works with what you have: plain CSS, CSS Modules, Tailwind v3 and v4, CSS-in-JS, MUI, Chakra, Mantine, shadcn/ui, Ant Design, Vuetify. It never adds Tailwind or a component library just to apply a style. |
-| **Helper scripts (optional)** | `contrast.py` (WCAG ratios, token files), `scan_design.py` (heuristic scan for generic patterns and accessibility gaps), `screenshot.sh` (headless Chrome at desktop and mobile widths). |
+| **Helper scripts (optional)** | `contrast.py` (WCAG ratios, token files), `scan_design.py` (heuristic scan for generic patterns, accessibility gaps and CSS that is probably broken), `check_render.py` (renders in a real browser and reports overflow, collapsed grids, small touch targets and fonts that failed to load), `screenshot.sh` (headless Chrome at desktop and mobile widths). |
 
 ## How it works
 
@@ -167,10 +167,11 @@ This runs the repository validator (structure, metadata, links, style and layout
 
 ## Known limitations
 
-- **No measured quality benchmark yet.** A baseline-versus-skill comparison protocol and six test briefs are in [`tests/fixtures/briefs/`](tests/fixtures/briefs/), but the comparison has not been run. No claim is made that the skill measurably improves output.
+- **Only a small pilot benchmark.** One baseline-versus-skill run of five briefs, plus three skill-only variety pages, is in [docs/baseline-comparison](docs/baseline-comparison/README.md): one generation per cell, not blind, same session and model. The protocol for a fuller test (three or more runs per brief, scored blind) is in [`tests/fixtures/briefs/`](tests/fixtures/briefs/). Read the pilot as encouraging, not as a measured improvement.
 - **Tested with Claude Code only.** Other agents that read Agent Skills may work; they have not been tried.
 - **The scanner is heuristic.** `scan_design.py` counts patterns with regular expressions. It is a prompt for review, not a verdict, and it will flag deliberate choices.
-- **Visual verification needs a browser.** Without Chrome or Chromium, critique falls back to code review, and the report says so.
+- **Visual verification needs a browser.** Without Chrome or Chromium, critique falls back to code review, and the report says so. `check_render.py` additionally needs `pip install playwright`.
+- **Demos are desktop-first.** At 390px several demos have navigation links under 44px tall; the skill's own rule asks for 44px on touch layouts, and `check_render.py` reports these.
 - **Demos** were checked in headless Chrome only, not Safari or Firefox, and load fonts from Google Fonts.
 
 ## Related projects

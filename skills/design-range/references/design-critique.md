@@ -26,7 +26,7 @@ Use the first that is available:
 
 1. **Browser automation tools** in your environment (e.g. a browser MCP, Claude in Chrome, Playwright MCP): open the page, take screenshots at ~1440px and ~390px wide, scroll through.
 2. **Playwright or Puppeteer** already in the project: a short script that screenshots the route at two widths.
-3. **Headless Chrome/Chromium on the machine:** `scripts/screenshot.sh <url-or-file> [out-dir]` (this skill's helper) captures 1440 and 390 widths.
+3. **Headless Chrome/Chromium on the machine:** `scripts/screenshot.sh <url-or-file> [out-dir]` (this skill's helper) captures 1440 and 390 widths. If Playwright is installed, `scripts/check_render.py <url-or-file>` also reports overflow, collapsed grids, small touch targets and fonts that failed to load; run it before you read the screenshots, then look at them anyway.
 4. **Dev server + user:** if none of the above exist, ask the user to look, or offer to install a tool, and state that you reviewed code only.
 
 When reviewing a screenshot, look at it as a user would: what do you see first, second, third? Is the primary action obvious? Does anything look broken, cramped or misaligned? Then go through the rubric.

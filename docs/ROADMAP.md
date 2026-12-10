@@ -4,7 +4,7 @@ v1 focuses on vocabulary, a decision process and honest review for Claude Code. 
 
 ## v2 candidates
 
-1. **Run the baseline comparison.** Execute the six briefs in `tests/fixtures/briefs/` with and without the skill, several runs each, scored blind using `RUBRIC.md`. Publish raw outputs and scores, including losses. Claude Code now has `claude plugin eval`, which can run a no-plugin baseline arm; converting the briefs to its case format would make this repeatable.
+1. **Run the full baseline comparison.** A one-run pilot exists in `docs/baseline-comparison/`. Execute the six briefs in `tests/fixtures/briefs/` with and without the skill, at least three runs each, scored blind using `RUBRIC.md`, including explore and critique modes and the existing-Next.js-app case. Publish raw outputs and scores, including losses. Claude Code now has `claude plugin eval`, which can run a no-plugin baseline arm; converting the briefs to its case format would make this repeatable.
 2. **Description tuning.** Measure when the skill triggers and when it should not (for example, back-end tasks that mention "design"), and adjust the `description` field.
 3. **Rendered critique loop.** Let `screenshot.sh` capture several widths and states (hover, focus, dark mode), and give critique mode a structured checklist per screenshot.
 4. **Scanner improvements.** Parse CSS properly instead of regular expressions; understand Tailwind class names and design tokens; output SARIF so CI can annotate pull requests. Reduce the `spacing_variety` false positives seen on the demos.

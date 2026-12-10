@@ -121,6 +121,74 @@ class ScanTests(unittest.TestCase):
             self.assertEqual(scan_design.main([os.path.join(ROOT, "docs", "screenshots")]), 2)
 
 
+class ScanCorrectnessTests(unittest.TestCase):
+    def signals(self, report, group):
+        return {s["signal"] for s in report["signals"] if s["group"] == group}
+
+    def test_broken_layout_fixture(self):
+        """Regression: bugs that shipped in a real test run must be caught by the scanner."""
+        _, rep = run_scan(os.path.join(FIX, "broken-layout.html"))
+        self.assertEqual(self.signals(rep, "correctness"),
+                         {"invalid_font_shorthand", "subgrid_with_display_contents", "missing_viewport_meta"})
+        self.assertIn("missing_lang", self.signals(rep, "accessibility"))
+
+    def test_valid_shorthand_is_not_flagged(self):
+        r = scan_design.scan_text("a{font: inherit} b{font: 600 17px/1 sans-serif} c{font-family: inherit}")
+        self.assertEqual(r["invalid_font_shorthand"], 0)
+        self.assertEqual(scan_design.scan_text("a{font: 600 17px/1 inherit}")["invalid_font_shorthand"], 1)
+
+    def test_subgrid_alone_is_fine(self):
+        self.assertEqual(scan_design.scan_text("s{grid-template-columns: subgrid}")["subgrid_with_display_contents"], 0)
+
+    def test_raw_hex_ignores_token_blocks(self):
+        css = "<style>:root{--a:#111111;--b:#222222;--c:#333333} .x{color:var(--a)} @media (min-width:1px){.y{color:var(--b)}}</style>"
+        self.assertEqual(scan_design.scan_text(css)["raw_hex_in_components"], 0)
+        self.assertEqual(scan_design.scan_text("<style>.x{color:#111111;background:#222222}</style>")["raw_hex_in_components"], 2)
+
+    def test_demos_have_no_correctness_signals(self):
+        ddir = os.path.join(ROOT, "demos")
+        for f in sorted(os.listdir(ddir)):
+            if f.endswith(".html") and f != "index.html":
+                _, rep = run_scan(os.path.join(ddir, f))
+                with self.subTest(demo=f):
+                    self.assertEqual(self.signals(rep, "correctness"), set(), rep["signals"])
+
+    def test_fail_on_correctness(self):
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(scan_design.main([os.path.join(FIX, "broken-layout.html"), "--fail-on", "correctness"]), 1)
+            self.assertEqual(scan_design.main([os.path.join(ROOT, "demos", "saas-swiss.html"), "--fail-on", "correctness"]), 0)
+
+
+def _render_available():
+    try:
+        import check_render
+        import playwright  # noqa: F401
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            check_render.launch(p).close()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+class RenderCheckTests(unittest.TestCase):
+    def test_usage_errors(self):
+        res = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_render.py"), "/nonexistent.html"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 2)
+        res = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_render.py"), os.path.join(FIX, "broken-layout.html"), "--widths", "abc"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 2)
+
+    @unittest.skipUnless(_render_available(), "playwright + a Chromium/Chrome are not available")
+    def test_broken_fixture_fails_and_demo_passes(self):
+        bad = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_render.py"), os.path.join(FIX, "broken-layout.html")], capture_output=True, text=True)
+        self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
+        self.assertIn("collapsed grid", bad.stdout)
+        for demo in ("saas-swiss.html", "dashboard-command-center.html", "fintech-premium.html"):
+            good = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_render.py"), os.path.join(ROOT, "demos", demo)], capture_output=True, text=True)
+            with self.subTest(demo=demo):
+                self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+
+
 class ScreenshotScriptTests(unittest.TestCase):
     def test_usage_error(self):
         res = subprocess.run(["bash", os.path.join(SCRIPTS, "screenshot.sh")], capture_output=True, text=True)

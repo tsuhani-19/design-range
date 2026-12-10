@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+Design Brief
+- Product / users / primary task: Margin, an AI reading companion that lets you annotate and question long documents. Researchers and students. Task: understand what it does, then join the waitlist.
+- Hierarchy: 1) the promise 2) a worked example of a margin note 3) waitlist
+- Direction: Editorial. Finalists: Editorial (4/5: the product is about reading, so the page should read well) vs Japanese Minimalism (3/5: calm, but its emptiness shows less of the product). Rejected: the violet-glow AI look.
+- Layout: single reading column with a margin-notes column on wide screens; notes inline on narrow.
+- Type: Newsreader (text and display) / Public Sans (UI). Body 19px / 1.6, measure 62ch.
+- Tokens: paper surface, ink text, oxblood accent for the notes and the button, marker highlight.
+- Background: solid paper. Radius 0-2px, rules not boxes, no shadows.
+- Motion: none.
+- Responsive: margin notes fold under their paragraph below 900px.
+- Deliberate exceptions to the reflex list: none. Quote and example text are invented placeholders.
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin: read anything, ask it anything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--surface:#fbf8f3;--surface-alt:#f2ede4;--text:#1d1b18;--text-muted:#5f5a52;--rule:#d9d1c3;--accent:#8a2b1f;--accent-contrast:#fffaf2;--highlight:#f3e3b5;--focus-ring:#1d1b18;--serif:"Newsreader",Georgia,serif;--sans:"Public Sans","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--surface);color:var(--text);font:400 19px/1.62 var(--serif);padding:0 clamp(16px,4vw,48px)}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0;border-bottom:3px double var(--text);font:500 14px/1 var(--sans)}
+header b{font:600 24px/1 var(--serif);letter-spacing:-.01em}
+header a{display:inline-flex;align-items:center;min-height:44px}
+.wrap{max-width:1040px;margin:0 auto}
+.kicker{font:500 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:56px 0 16px}
+h1{font:600 clamp(40px,6.5vw,68px)/1.06 var(--serif);letter-spacing:-.02em;max-width:17ch;text-wrap:balance}
+.stand{font-size:23px;line-height:1.45;color:var(--text-muted);max-width:40ch;margin:20px 0 48px;text-wrap:pretty}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:32px}
+.row p{max-width:62ch;text-wrap:pretty}
+mark{background:var(--highlight);color:var(--text);padding:0 2px}
+.note{border-top:1px solid var(--accent);padding-top:10px;font:400 14px/1.5 var(--sans);color:var(--text-muted)}
+.note b{display:block;color:var(--accent);font-weight:600;margin-bottom:4px}
+.pull{margin:48px 0;border-top:1px solid var(--rule);padding-top:20px;font:italic 400 clamp(24px,3.4vw,34px)/1.3 var(--serif);max-width:28ch;hanging-punctuation:first}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;border-top:3px double var(--text);padding:32px 0 56px;margin-top:32px}
+label{font:500 13px/1 var(--sans);letter-spacing:.04em;display:block;margin-bottom:8px;color:var(--text-muted);text-transform:uppercase}
+input{min-height:48px;min-width:min(100%,320px);padding:0 4px;border:0;border-bottom:2px solid var(--text);background:transparent;font:400 19px/1 var(--serif);color:var(--text)}
+button{min-height:48px;padding:0 24px;background:var(--accent);color:var(--accent-contrast);border:0;font:600 15px/1 var(--sans);cursor:pointer}
+button:hover{background:var(--text)}
+footer{padding:0 0 40px;font:400 13px/1.5 var(--sans);color:var(--text-muted)}
+@media(min-width:900px){.row{grid-template-columns:minmax(0,1fr) 260px;column-gap:48px;align-items:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>Margin</b><a href="#join">Join the waitlist</a></header>
+<main>
+<p class="kicker">A reading companion</p>
+<h1>Read the long thing. Ask it questions as you go.</h1>
+<p class="stand">Margin sits beside a document and answers in the margin, citing the exact passage, so you never lose your place.</p>
+
+<div class="row">
+  <p>The committee found that <mark>the decline in survey response rates began well before the change in method</mark>, which makes the method an unlikely cause. Later sections return to this point only briefly.</p>
+  <aside class="note" aria-label="Margin note"><b>Margin · page 14</b>The report says this again on page 31, with a table. Want both side by side?</aside>
+</div>
+<div class="row">
+  <p>Responses from rural districts fell fastest, but the authors caution that the sample there was small, and they decline to draw conclusions from it.</p>
+  <aside class="note" aria-label="Margin note"><b>Margin · you asked</b>"How small?" 212 households of 4,100. The authors give the figure in a footnote.</aside>
+</div>
+<p class="pull">An answer is only useful if you can check where it came from.</p>
+
+<form id="join" aria-label="Waitlist"><div><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><button type="submit">Join the waitlist</button></form>
+</main>
+<footer>Margin is a fictional product used for design testing. The report excerpt is invented.</footer>
+</div>
+</body>
+</html>

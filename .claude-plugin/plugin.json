@@ -1,7 +1,7 @@
 {
   "name": "design-range",
   "displayName": "DesignRange",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Design intelligence for AI coding agents: a decision process, 20 visual directions, 33 layout patterns, typography, colour, motion and critique references for building less generic interfaces.",
   "author": {
     "name": "Suhani",

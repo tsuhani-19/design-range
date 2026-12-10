@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+Design Brief
+- Product / users / primary task: Stillwater meditation app pricing. Visitors comparing plans. Primary task: pick a plan.
+- Direction: USER-SPECIFIED. Glassmorphism cards, soft purple-to-pink gradient, rounded corners everywhere, Poppins. Followed as written; no substitution.
+- Layout: three parallel plan cards (cards are justified: items are independent, comparable units).
+- Tokens: gradient background from purple to pink; glass = frosted white backing; text is dark ink.
+- Accessibility adjustment (only change made): glass backing is 72% white rather than ~25%, and text is dark, so body text reaches >= 4.5:1 over the whole gradient. Visible focus rings, reduced-motion respected.
+- Deliberate exceptions to the reflex list: gradient, glass, large radius, Poppins, purple accent — all requested by the user.
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillwater — Pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-from:#b9a2f5; --bg-to:#f5a6cf;
+  --glass:rgba(255,255,255,.72); --glass-strong:rgba(255,255,255,.86); --glass-border:rgba(255,255,255,.7);
+  --text:#25123f; --text-muted:#4a3a66; --accent:#5b2fb8; --accent-contrast:#ffffff; --focus-ring:#25123f;
+  --r-card:32px; --r-pill:999px;
+}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;font-family:"Poppins",system-ui,sans-serif;color:var(--text);background:linear-gradient(135deg,var(--bg-from),var(--bg-to));padding:64px 24px}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+h1{text-align:center;font-size:clamp(32px,5vw,48px);font-weight:700;letter-spacing:-.01em}
+.sub{text-align:center;margin:12px auto 48px;max-width:46ch;font-size:18px;color:var(--text)}
+.grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:stretch}
+.card{display:flex;flex-direction:column;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--glass-border);border-radius:var(--r-card);padding:36px 28px}
+.card.pop{background:var(--glass-strong)}
+.tag{align-self:flex-start;background:var(--accent);color:var(--accent-contrast);font-size:13px;font-weight:600;padding:4px 12px;border-radius:var(--r-pill);margin-bottom:12px}
+.card h2{font-size:22px;font-weight:600}
+.price{font-size:44px;font-weight:700;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.price small{font-size:16px;font-weight:500;color:var(--text-muted)}
+.blurb{color:var(--text-muted);font-size:15px}
+ul{list-style:none;padding:0;margin:20px 0 28px;flex:1}
+li{padding:7px 0 7px 28px;position:relative;font-size:15px}
+li::before{content:"";position:absolute;left:0;top:13px;width:14px;height:8px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(-45deg) scale(.9);transform-origin:center}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--r-pill);background:var(--text);color:#fff;font-weight:600;text-decoration:none;transition:background .2s ease-out}
+.btn:hover{background:var(--accent)}
+.card.pop .btn{background:var(--accent)} .card.pop .btn:hover{background:var(--text)}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Find your calm</h1>
+<p class="sub">Choose the plan that fits your practice. Change or cancel any time.</p>
+<div class="grid">
+  <section class="card" aria-labelledby="p1"><h2 id="p1">Free</h2><div class="price">$0<small> /month</small></div><p class="blurb">Try the basics.</p>
+    <ul><li>5 guided sessions</li><li>Daily reminder</li><li>Basic sleep sounds</li></ul><a class="btn" href="#">Start free</a></section>
+  <section class="card pop" aria-labelledby="p2"><span class="tag">Most popular</span><h2 id="p2">Plus</h2><div class="price">$8<small> /month</small></div><p class="blurb">The full library.</p>
+    <ul><li>Full session library</li><li>Sleep stories</li><li>Offline downloads</li><li>Progress insights</li></ul><a class="btn" href="#">Try 7 days free</a></section>
+  <section class="card" aria-labelledby="p3"><h2 id="p3">Family</h2><div class="price">$14<small> /month</small></div><p class="blurb">Calm for everyone at home.</p>
+    <ul><li>Up to 6 members</li><li>Everything in Plus</li><li>Kids' mindfulness</li></ul><a class="btn" href="#">Choose Family</a></section>
+</div>
+</main>
+</body>
+</html>

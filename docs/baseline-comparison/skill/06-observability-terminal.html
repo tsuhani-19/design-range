@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+Design Brief
+- Product / users / primary task: Lantern, a log-search API with a CLI. Backend and SRE engineers. Task: believe it is fast and try the CLI.
+- Hierarchy: 1) the install command 2) a real-looking query and its output 3) three capabilities · shape: sequential demo
+- Direction: Terminal (paper variant). Finalists: Terminal (4/5: CLI-first product, audience lives in a shell) vs Industrial (3/5: dense, but fits dashboards more than a CLI). Rejected: dark neon "hacker" look, the dark-technical gravity well; paper variant keeps it calm.
+- Layout: character grid with bordered panes; one column of panes, 2-up on wide screens.
+- Type: IBM Plex Mono everywhere, 15/16/24/48, one weight step for emphasis.
+- Tokens: paper surface, ink text, one green accent for success output and the prompt.
+- Background: solid paper. Borders: 1px ink, radius 0, no shadows.
+- Motion: none (cursor is static).
+- Responsive: panes stack; code scrolls inside its own wrapper.
+- Deliberate exceptions to the reflex list: none. Latency numbers are ILLUSTRATIVE (fictional product).
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern: search your logs from the shell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--surface:#f3efe6;--surface-alt:#e9e4d8;--text:#1b1a17;--text-muted:#57534a;--rule:#1b1a17;--accent:#17703f;--accent-contrast:#f3efe6;--focus-ring:#1b1a17;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--surface);color:var(--text);font:400 16px/1.6 var(--mono);padding:0 clamp(16px,4vw,56px)}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--rule)}
+header b{font-weight:600}
+nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin-left:12px;padding:0 6px}
+.hero{padding:72px 0 40px;max-width:60ch}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.hero p{margin-top:20px;color:var(--text-muted);max-width:52ch}
+.pane{border:1px solid var(--rule);margin-bottom:24px;min-width:0}
+.pane h2{font:600 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--surface-alt)}
+.pane pre{padding:16px 14px;overflow-x:auto;font:400 14px/1.7 var(--mono)}
+.p{color:var(--accent);font-weight:600}.ok{color:var(--accent)}.dim{color:var(--text-muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.copy{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin:0 14px 14px;background:var(--text);color:var(--surface);border:0;font:600 14px/1 var(--mono);cursor:pointer}
+.copy:hover{background:var(--accent)}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;border:1px solid var(--rule);margin:8px 0 48px}
+.caps div{padding:18px 16px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 -1px -1px 0}
+.caps h3{font-size:16px;font-weight:600;margin-bottom:6px}.caps p{color:var(--text-muted);font-size:14px}
+footer{border-top:1px solid var(--rule);padding:20px 0 40px;color:var(--text-muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><b>lantern</b><nav aria-label="Primary"><a href="#try">try it</a><a href="#why">why</a></nav></header>
+<main>
+<section class="hero"><h1>Search your logs from the shell.</h1><p>Lantern indexes structured logs as they arrive and answers queries in the time it takes to press Enter. One binary, one API key.</p></section>
+<div class="grid" id="try">
+  <section class="pane" aria-labelledby="h-install"><h2 id="h-install">01 install</h2><pre><span class="p">$</span> curl -fsSL https://example.com/lantern/install.sh | sh
+<span class="p">$</span> lantern login
+<span class="ok">✔</span> authenticated as ops@example.com</pre><button class="copy" type="button">copy install command</button></section>
+  <section class="pane" aria-labelledby="h-query"><h2 id="h-query">02 query</h2><pre><span class="p">$</span> lantern search 'service:checkout level:error' --since 15m
+<span class="dim">ts                    service   msg</span>
+14:02:11.482  checkout  payment gateway timeout
+14:02:11.907  checkout  retry 2/3 failed
+14:05:42.113  checkout  payment gateway timeout
+<span class="ok">✔</span> 3 of 18,204,551 events · <span class="ok">212 ms</span>  <span class="dim">(illustrative)</span></pre></section>
+</div>
+<section id="why" aria-label="Capabilities"><div class="caps">
+  <div><h3>structured by default</h3><p>JSON fields become query terms. No parsing rules to write.</p></div>
+  <div><h3>scriptable</h3><p>Every command prints plain text or <code>--json</code>, so it pipes cleanly.</p></div>
+  <div><h3>predictable cost</h3><p>Pay per gigabyte ingested. Queries are not metered.</p></div>
+</div></section>
+</main>
+<footer>lantern is a fictional product used for design testing. Figures are illustrative.</footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#0f172a;max-width:480px;margin:0 auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+header h2{font-size:18px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899)}
+.balance{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:24px;padding:28px;box-shadow:0 12px 30px rgba(79,70,229,.35)}
+.balance small{opacity:.8}
+.balance h1{font-size:40px;margin:6px 0 20px}
+.balance button{background:#fff;color:#4f46e5;border:0;padding:12px 22px;border-radius:12px;font-weight:600;font-size:15px}
+h3{margin:28px 0 12px;font-size:17px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goal{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.goal .e{font-size:24px}
+.goal b{display:block;margin-top:8px;font-size:14px}
+.bar{height:6px;background:#e2e8f0;border-radius:3px;margin:10px 0 6px}
+.bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#6366f1,#a855f7)}
+.goal small{color:#64748b;font-size:12px}
+.tx{background:#fff;border-radius:16px;padding:6px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.row{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid #f1f5f9}
+.row:last-child{border:0}
+.ic{width:40px;height:40px;border-radius:12px;background:#eef2ff;display:flex;align-items:center;justify-content:center;margin-right:12px}
+.row div{flex:1}
+.row small{color:#64748b;display:block;font-size:12px}
+.neg{color:#ef4444;font-weight:600}.pos{color:#10b981;font-weight:600}
+</style>
+</head>
+<body>
+<header><h2>Hi, Maya 👋</h2><div class="avatar"></div></header>
+<section class="balance"><small>Total balance</small><h1>$12,480.55</h1><button>Transfer money</button></section>
+<h3>Savings goals</h3>
+<div class="goals">
+<div class="goal"><div class="e">🏖️</div><b>Holiday</b><div class="bar"><i style="width:62%"></i></div><small>$1,860 of $3,000</small></div>
+<div class="goal"><div class="e">🏠</div><b>House deposit</b><div class="bar"><i style="width:34%"></i></div><small>$8,500 of $25,000</small></div>
+</div>
+<h3>Recent transactions</h3>
+<div class="tx">
+<div class="row"><span class="ic">🛒</span><div>Grocery Mart<small>Today</small></div><span class="neg">-$64.20</span></div>
+<div class="row"><span class="ic">💼</span><div>Salary<small>Yesterday</small></div><span class="pos">+$3,200.00</span></div>
+<div class="row"><span class="ic">☕</span><div>Corner Café<small>Mon</small></div><span class="neg">-$4.80</span></div>
+<div class="row"><span class="ic">🎬</span><div>Streamly<small>Sun</small></div><span class="neg">-$12.99</span></div>
+</div>
+</body>
+</html>

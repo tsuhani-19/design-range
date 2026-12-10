@@ -1,6 +1,6 @@
 # Testing
 
-This page records what was tested for v1.0.0, what the tests found, and what was **not** tested. All runs were on Linux (a cloud container) on 9 December 2026, with Python 3.13, Node 22, Claude Code 2.1.340 and headless Google Chrome.
+This page records what was tested for v1.0.0 and v1.1.0 (section 6), what the tests found, and what was **not** tested. All runs were on Linux (a cloud container) on 9 December 2026, with Python 3.13, Node 22, Claude Code 2.1.340 and headless Google Chrome.
 
 Run the automated checks yourself with:
 
@@ -92,7 +92,7 @@ The current screenshots are in `docs/screenshots/`. The demos have **not** been 
 - **Platform conventions.** Plugin layout, marketplace format, skill locations and the skills CLI flags were checked against the official docs and the CLI help before the install docs were written. The research notes are in [COMPETITOR_RESEARCH.md](COMPETITOR_RESEARCH.md).
 - **Unverified framework API.** One Next.js API mention could not be confirmed in the current docs, so it was removed.
 
-## 5. Skill quality: not yet measured
+## 5. Skill quality: protocol (v1.0.0 status)
 
 No baseline-versus-skill comparison has been run, so **this project makes no claim that DesignRange measurably improves output**. The test environment had no signed-in Claude session for a fair, repeatable run.
 
@@ -109,3 +109,40 @@ The protocol is ready in `tests/fixtures/briefs/`:
 Some criteria, such as "Design Brief written before code", describe the skill's own process, so a baseline will tend to miss them by construction. Read those as a check that the skill does what it says, not as a quality win. The criteria that compare fairly are accessibility, token use, explained reflexes and variety across briefs.
 
 If you run it, please contribute the results (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## 6. v1.1.0: pilot comparison and tool upgrades
+
+Run on 10 December 2026 with Claude Sonnet 5.5, Python 3.13 and headless Chrome. Full write-up, pages and screenshots: [baseline-comparison/README.md](baseline-comparison/README.md).
+
+### What was run
+
+- Five briefs, each built once without the skill and once following it (landing page, ops dashboard, mobile fintech screen, explicit-style pricing page, vague-prompt portfolio). Three more skill-only pages (observability CLI landing, AI reading tool, kids' learning app) checked whether directions vary across categories.
+- Every page was rendered at 1440px and 390px with fonts loaded, then scanned and render-checked.
+
+### What it found
+
+| Measure | Without skill | With skill (v1.1.0) |
+| --- | --- | --- |
+| Pages using an indigo or violet gradient, excluding the user-requested pricing page | 4 of 4 | 0 of 7 |
+| Pages with no `:focus-visible` style | 5 of 5 | 0 of 8 |
+| Pages with raw hex colours outside tokens above the scanner threshold | 4 of 5 | 0 of 8 |
+| Page overflowing horizontally at 390px | 1 of 5 | 0 of 8 |
+| Body text contrast on the requested glass pricing cards, worst case | 1.56:1 | 8.2:1 or better |
+| Distinct visual directions across the skill pages | n/a | 8 directions across 8 pages |
+
+### Bugs found in testing and fixed
+
+- Two layout bugs in with-skill pages (a `display:contents` wrapper collapsing a subgrid; an invalid `font:` shorthand) were caught only by rendering. The scanner now flags both patterns, `check_render.py` flags the collapsed result, and the skill lists both under pre-render pitfalls. `tests/fixtures/scan/broken-layout.html` is the regression fixture.
+- The render checker's first font check could not detect a web font that failed to load. It now measures text against fallbacks.
+- `demos/dashboard-command-center.html` overflowed horizontally at 390px. Fixed.
+
+### Limits
+
+One generation per cell, not blind, same session and model. The scanner measures patterns the skill targets, so lower reflex counts are partly circular; contrast, overflow and the visual comparison are independent of it. Explore mode, critique mode, the existing Next.js project case, other agents, Safari and Firefox were not re-tested.
+
+### Automated checks at v1.1.0
+
+| Check | Result |
+| --- | --- |
+| `python3 tests/validation/validate_repo.py` | 1,050 checks, all passed |
+| `python3 -m unittest discover -s tests/validation` | 23 tests, all passed (render tests run when Playwright and a browser are available) |

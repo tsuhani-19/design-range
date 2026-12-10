@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+Design Brief
+- Product / users / primary task: Blocks, a shapes-and-numbers learning app for ages 4-7. Parents choose it; children use it. Task (parent): understand it is playful and safe, then start the free week.
+- Hierarchy: 1) playful headline 2) the three activities 3) safety reassurance 4) start
+- Direction: Bauhaus. Finalists: Bauhaus (4/5: primary shapes ARE the learning content, strong for kids) vs Neo-brutalist (3/5: friendly but its black outlines fight the shape lessons). Rejected: pastel blob "kids app" template.
+- Layout: geometric blocks; each activity is a coloured block with its own shape; hero is typographic.
+- Type: Jost (geometric sans) 500/700/800, scale 18/24/40/clamp(48-112).
+- Tokens: red, yellow, blue fields, black ink, warm paper. Colour fields always carry dark or white text chosen for contrast.
+- Background: flat paper. Radius: 0 or 50% only. No shadows.
+- Motion: none.
+- Responsive: blocks stack in one column under 760px.
+- Deliberate exceptions to the reflex list: none. Copy is placeholder.
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks: shapes and numbers for ages 4 to 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f1e7;--ink:#14110f;--red:#d1352b;--yellow:#f2b705;--blue:#1d4f9c;--on-red:#ffffff;--on-yellow:#14110f;--on-blue:#ffffff;--focus-ring:#14110f;--sans:"Jost","Futura","Century Gothic",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:500 19px/1.5 var(--sans);padding:0 clamp(16px,4vw,56px)}
+:focus-visible{outline:4px solid var(--focus-ring);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+header b{font-weight:800;font-size:26px;letter-spacing:.02em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;background:var(--ink);color:var(--paper);font:800 18px/1 var(--sans);text-decoration:none;border:0}
+.btn:hover{background:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center;padding:32px 0 56px}
+h1{font-weight:800;font-size:clamp(48px,9vw,112px);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+.hero p{font-size:24px;max-width:28ch;margin:24px 0 28px}
+.art{aspect-ratio:1;position:relative;max-width:420px;width:100%;justify-self:center}
+.art i{position:absolute;display:block}
+.sq{inset:0 35% 35% 0;background:var(--red)}
+.ci{inset:25% 0 0 40%;background:var(--blue);border-radius:50%}
+.tr{left:6%;bottom:6%;width:34%;aspect-ratio:1;background:var(--yellow);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.act{padding:28px 24px 36px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between}
+.act h2{font-weight:800;font-size:34px;line-height:1;text-transform:uppercase}
+.act p{font-size:19px;max-width:24ch}
+.act.r{background:var(--red);color:var(--on-red)}.act.y{background:var(--yellow);color:var(--on-yellow)}.act.b{background:var(--blue);color:var(--on-blue)}
+.safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px;padding:48px 0;border-bottom:4px solid var(--ink)}
+.safe h3{font-weight:800;font-size:22px;text-transform:uppercase;margin-bottom:6px}.safe p{font-size:18px}
+.go{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;padding:48px 0}
+.go h2{font-weight:800;font-size:clamp(32px,5vw,56px);line-height:1;text-transform:uppercase;max-width:14ch}
+footer{padding:0 0 40px;font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.acts{grid-template-columns:1fr}.act{min-height:200px}}
+</style>
+</head>
+<body>
+<header><b>Blocks</b><a class="btn" href="#start">Start free week</a></header>
+<main>
+<section class="hero">
+  <div><h1>Learn shapes. Count blocks.</h1><p>Short, quiet activities for ages 4 to 7. No ads, no chat, no surprises.</p><a class="btn" href="#start">Start free week</a></div>
+  <div class="art" role="img" aria-label="A red square, blue circle and yellow triangle arranged together"><i class="sq"></i><i class="ci"></i><i class="tr"></i></div>
+</section>
+<section class="acts" aria-label="Activities">
+  <div class="act r"><h2>Sort</h2><p>Match shapes by colour, size and number of sides.</p></div>
+  <div class="act y"><h2>Count</h2><p>Tap, stack and count up to twenty with friendly blocks.</p></div>
+  <div class="act b"><h2>Build</h2><p>Turn shapes into houses, boats and rockets.</p></div>
+</section>
+<section class="safe" aria-label="Safety">
+  <div><h3>No ads</h3><p>Nothing to buy inside the app, and no third-party tracking.</p></div>
+  <div><h3>Grown-up gate</h3><p>Settings and purchases sit behind a simple adult check.</p></div>
+  <div><h3>Works offline</h3><p>Download once; play anywhere without a connection.</p></div>
+</section>
+<section class="go" id="start"><h2>Try it free for a week.</h2><a class="btn" href="#">Start free week</a></section>
+</main>
+<footer>Blocks is a fictional product used for design testing.</footer>
+</body>
+</html>

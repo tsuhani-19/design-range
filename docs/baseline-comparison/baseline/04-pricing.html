@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillwater – Pricing</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;min-height:100vh;background:linear-gradient(135deg,#c4b5fd 0%,#f9a8d4 100%);color:#fff;padding:60px 24px}
+h1{text-align:center;font-size:44px;margin-bottom:12px}
+.sub{text-align:center;margin-bottom:48px;font-size:18px;opacity:.9}
+.grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:rgba(255,255,255,.25);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.4);border-radius:28px;padding:36px 28px}
+.card.pop{transform:scale(1.04);background:rgba(255,255,255,.35)}
+.card h3{font-size:22px;margin-bottom:8px}
+.price{font-size:42px;font-weight:700;margin:12px 0}
+.price small{font-size:16px;font-weight:400}
+ul{list-style:none;margin:20px 0 28px}
+li{padding:6px 0;font-size:15px}
+li::before{content:"✓ ";font-weight:700}
+.btn{display:block;text-align:center;padding:14px;border-radius:999px;background:#fff;color:#a855f7;font-weight:600;text-decoration:none}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.card.pop{transform:none}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<h1>Find your calm</h1>
+<p class="sub">Choose the plan that fits your practice</p>
+<div class="grid">
+<div class="card"><h3>Free</h3><div class="price">$0<small>/mo</small></div><ul><li>5 guided sessions</li><li>Daily reminder</li><li>Basic sleep sounds</li></ul><a class="btn" href="#">Start free</a></div>
+<div class="card pop"><h3>Plus</h3><div class="price">$8<small>/mo</small></div><ul><li>Full session library</li><li>Sleep stories</li><li>Offline downloads</li><li>Progress insights</li></ul><a class="btn" href="#">Try 7 days free</a></div>
+<div class="card"><h3>Family</h3><div class="price">$14<small>/mo</small></div><ul><li>Up to 6 members</li><li>Everything in Plus</li><li>Kids' mindfulness</li></ul><a class="btn" href="#">Choose Family</a></div>
+</div>
+</body>
+</html>

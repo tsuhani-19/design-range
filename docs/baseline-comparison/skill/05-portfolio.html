@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+Design Brief (vague prompt: "make me a website" for a product designer)
+- Product / users / primary task: Portfolio for a product designer. Users: hiring managers skimming. Primary task: see 3 strong case studies fast, then email.
+- Hierarchy: 1) name + one-line positioning 2) three case studies 3) contact
+- Direction: Contemporary Magazine, because the matrix lists it for designer portfolios and hiring managers skim like readers flipping spreads. Rejected: dark violet-gradient hero (the default, says nothing about this person).
+- Layout: asymmetric magazine spreads. Each case study is a full-width row with a big numeral, a colour block standing in for imagery, and a short description. Not a card grid.
+- Type: Instrument Serif (display) / Instrument Sans (text). Scale: 15/18/28/clamp(56-168).
+- Tokens: paper surface, ink text, three flat colour fields (clay, moss, ink-blue) used as project identity, not decoration.
+- Background: solid paper. Radius 0. Rules not shadows.
+- Motion: link underline only.
+- Responsive: spreads stack; numerals shrink.
+- Deliberate exceptions to the reflex list: none. Names and projects are placeholders.
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maya Rao — Product designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --surface:#f4efe6; --text:#1b1916; --text-muted:#5a544b; --rule:#1b1916;
+  --clay:#b8553a; --moss:#4c5d3a; --ink-blue:#27406b; --on-field:#fffaf0; --focus-ring:#1b1916;
+  --serif:"Instrument Serif",Georgia,serif; --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --s1:8px;--s2:16px;--s3:24px;--s4:48px;--s5:96px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--surface);color:var(--text);font:400 18px/1.55 var(--sans);padding:0 clamp(16px,4vw,64px)}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+header{display:flex;justify-content:space-between;padding:var(--s3) 0;font-size:15px;border-bottom:1px solid var(--rule)}
+header nav a{margin-left:var(--s3)}
+.hero{padding:var(--s5) 0 var(--s4)}
+.kicker{font:500 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:var(--s2)}
+h1{font:400 clamp(56px,13vw,184px)/.88 var(--serif);letter-spacing:-.02em}
+h1 em{font-style:italic}
+.pos{max-width:34ch;margin:var(--s4) 0 0 auto;font-size:22px;line-height:1.4}
+.spread{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);padding:var(--s4) 0;border-top:1px solid var(--rule)}
+.num{font:400 clamp(72px,14vw,200px)/.8 var(--serif)}
+.field{aspect-ratio:16/10;display:flex;align-items:flex-end;padding:var(--s3);color:var(--on-field);font:italic 400 28px/1.1 var(--serif)}
+.clay{background:var(--clay)} .moss{background:var(--moss)} .blue{background:var(--ink-blue)}
+.meta h2{font:400 clamp(32px,4vw,52px)/1 var(--serif);margin-bottom:var(--s2)}
+.meta p{max-width:44ch;margin-bottom:var(--s2)}
+.meta .tags{font:500 13px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.meta a{font-weight:600}
+@media(min-width:900px){
+  .spread{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--s3);align-items:end}
+  .spread .num{grid-column:1/4} .spread .field{grid-column:4/9} .spread .meta{grid-column:9/13}
+  .spread.flip .field{grid-column:1/6;grid-row:1} .spread.flip .num{grid-column:6/9;grid-row:1;text-align:right} .spread.flip .meta{grid-column:9/13;grid-row:1}
+}
+.contact{border-top:1px solid var(--rule);padding:var(--s5) 0 var(--s4)}
+.contact a{font:400 clamp(32px,7vw,96px)/1 var(--serif);text-decoration:underline;text-decoration-thickness:2px}
+.contact a:hover{color:var(--clay)}
+footer{padding:var(--s3) 0 var(--s4);font-size:14px;color:var(--text-muted)}
+</style>
+</head>
+<body>
+<header><span>Maya Rao</span><nav aria-label="Primary"><a href="#work">Work</a><a href="#contact">Contact</a></nav></header>
+<main>
+<section class="hero">
+  <p class="kicker">Product designer · Available from January</p>
+  <h1>Making hard software feel <em>obvious.</em></h1>
+  <p class="pos">Seven years turning tangled workflows into products people finish using. Three recent projects below.</p>
+</section>
+<div id="work">
+  <article class="spread">
+    <div class="num" aria-hidden="true">01</div>
+    <div class="field clay" role="img" aria-label="Clay-coloured placeholder for Finch case study">Onboarding, rebuilt</div>
+    <div class="meta"><h2>Finch Banking</h2><p>Cut the signup flow from eleven screens to four and rewrote every error message in plain language.</p><p class="tags">Mobile · Research · Systems</p><a href="#">Read the case study →</a></div>
+  </article>
+  <article class="spread flip">
+    <div class="num" aria-hidden="true">02</div>
+    <div class="field moss" role="img" aria-label="Moss-coloured placeholder for Orbit case study">A portal people open on purpose</div>
+    <div class="meta"><h2>Orbit Health</h2><p>A patient portal from a blank page: appointments, results and messaging in one calm, readable surface.</p><p class="tags">Web · Accessibility · Content</p><a href="#">Read the case study →</a></div>
+  </article>
+  <article class="spread">
+    <div class="num" aria-hidden="true">03</div>
+    <div class="field blue" role="img" aria-label="Ink-blue placeholder for Loom case study">One system, six products</div>
+    <div class="meta"><h2>Loom Studio</h2><p>Unified six creative tools under one token set and component library, adopted by three engineering teams.</p><p class="tags">Design systems · Tokens</p><a href="#">Read the case study →</a></div>
+  </article>
+</div>
+<section class="contact" id="contact"><p class="kicker">Say hello</p><a href="mailto:hello@example.com">hello@example.com</a></section>
+</main>
+<footer>Placeholder portfolio for design testing.</footer>
+</body>
+</html>

@@ -108,6 +108,8 @@ An agent has no memory of other users' projects, but within a conversation or a 
 - When two candidates fit equally, choose the one whose type classification and layout pattern differ from your previous choice.
 - Watch for the two gravity wells: Neo-modern SaaS and dark technical. Choose them only with a written reason.
 
+A second source of repetition is the product matrix itself: always taking the first listed candidate for a category swaps one default for another. Name two finalists and pick on the score; see the direction rules in SKILL.md.
+
 ## 4. Self-check before delivery
 
 1. Could this page belong to a different product if the logo were swapped? If yes, the direction is not specific enough.

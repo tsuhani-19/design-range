@@ -1,10 +1,10 @@
 ---
 name: design-range
-description: Design intelligence for building and reviewing user interfaces. Use when creating or restyling a web page, landing page, dashboard, app screen, component or design system; when the user wants a distinctive, less generic or more polished UI; when choosing a visual style, layout, typography, colour palette, background or motion; when asked for several design directions to compare; or when asked to critique or improve an existing interface. Works inside React, Next.js, Vue, Svelte, plain HTML/CSS and Tailwind projects without replacing the existing stack.
+description: Design intelligence for building and reviewing user interfaces. Use when creating or restyling a web page, landing page, pricing page, dashboard, app screen, component or design system; when the user wants a distinctive, less generic or more polished UI; when choosing a visual style, layout, typography, colour palette, background or motion; when asked for several design directions to compare; or when asked to critique or improve an existing interface. Works inside React, Next.js, Vue, Svelte, plain HTML/CSS and Tailwind projects without replacing the existing stack.
 license: MIT
 compatibility: Core skill is Markdown only. Optional helper scripts need Python 3 (scanner, contrast check) or a Chromium-based browser (screenshots).
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: "https://github.com/tsuhani-19/design-range"
 ---
 
@@ -19,7 +19,7 @@ DesignRange gives you a wider design vocabulary and a habit of choosing from it 
 3. **No questionnaires.** Infer from the request and the codebase. Ask at most one question, and only when a wrong guess would waste substantial work (for example: "public marketing site or internal tool?"). Otherwise state your assumption and proceed.
 4. **Reasons, not reflexes.** Gradients, glass, rounded cards, shadows and glow are allowed when the direction calls for them. Name the reason. See [Anti-repetition check](#anti-repetition-check).
 5. **Accessibility is the floor.** Every direction must meet [accessibility.md](references/accessibility.md): 4.5:1 body contrast, visible focus, keyboard reach, reduced motion, 44px touch targets on touch layouts.
-6. **Say what you verified.** Never claim a visual review you did not perform.
+6. **Say what you verified.** Never claim a visual review you did not perform. A clean scanner run is not a visual review: layout bugs (collapsed grids, overflow, invalid CSS that the browser silently drops) only show up when the page is rendered.
 
 ## Pick a mode
 
@@ -84,6 +84,7 @@ Keep it short. Put it in your reply before the code. In a real project, offer to
 
 Use the product-to-direction matrix in [visual-styles.md](references/visual-styles.md). It gives two to four candidates per product category. Then:
 
+- **The first entry is not the answer.** Candidates are ordered by general fit, so taking the first one every time rebuilds a default. Name two finalists, score each against users, primary task, content shape and brand tone, and pick on the score. Put both in the brief's Direction line.
 - **Score each candidate** against users, primary task and content shape. Pick the best fit, not the most fashionable.
 - **Avoid the gravity wells.** For unrelated projects, agents drift to the same two looks: "Neo-modern SaaS" (soft gradients, rounded cards, Inter) and "dark technical" (near-black, neon accent, mono labels). If your top pick is one of these, confirm the product genuinely calls for it, and write the reason in the brief.
 - **Vary when the fit is close.** If two candidates fit equally, prefer the one with a different type classification and layout pattern from the direction most recently used in this conversation or recorded in the project.
@@ -109,7 +110,16 @@ Run this after drafting the brief and again after implementing. Each row is a re
 | Same spacing value everywhere / inconsistent spacing | Never justified. Use a spacing scale with rhythm (tight inside groups, generous between). | — |
 | No dominant element per view | Never justified. One thing must lead. | — |
 
-Optional: run `python3 scripts/scan_design.py <files or dirs>` (path relative to this skill's directory) for a heuristic count of these signals. It reports signals to justify, not errors.
+Optional: run `python3 scripts/scan_design.py <files or dirs>` (path relative to this skill's directory) for a heuristic count of these signals. It reports signals to justify, not errors, plus a few correctness checks (CSS the browser will silently drop) that are errors.
+
+## When the user asks for a reflex on purpose
+
+If the brief names glass, a gradient, big radii, Poppins or a purple accent, build exactly that. Do not substitute a "better" direction and do not lecture. The accessibility floor still applies, so meet it by adjusting the material, not by changing the style:
+
+- **Glass:** raise the backing opacity (start at 70% white or 70% ink) until body text reaches 4.5:1 at the worst point behind the card, then pick dark or light text to match. Check the purple end, the middle and the pink end of the background, not just one.
+- **Gradient backgrounds:** test text contrast at both ends and the middle. Keep gradient behind surfaces that carry text, not directly behind small copy.
+- **Rounded everything, glow, shadows:** fine as requested. Keep one radius scale and make sure focus rings stay visible.
+- Record the items in the brief as "Deliberate exceptions: requested by user" and mention any contrast adjustment in one short sentence. See [examples/pricing.md](examples/pricing.md) for a worked case.
 
 ## Implementation rules
 
@@ -120,13 +130,21 @@ Optional: run `python3 scripts/scan_design.py <files or dirs>` (path relative to
 - **Every interactive element gets hover, focus-visible, active and disabled states.** Loading and empty states for anything async.
 - **Motion is optional, reduced motion is not.** Wrap non-essential animation in `@media (prefers-reduced-motion: no-preference)` or provide a reduced variant.
 - **Keep functionality.** Restyling must not remove features, routes, handlers, analytics hooks or test IDs.
+- **Pre-render pitfalls.** These shipped as real bugs in testing, and none of them show up in a read-through:
+  - Never write `font: 600 17px/1 inherit`; `inherit` is only valid as the sole value, so the browser drops the whole line. Set `font-family`, `font-size`, `font-weight` separately.
+  - A `display: contents` wrapper between a grid and its children breaks `subgrid` and `grid-column` placement and collapses the layout. Make the wrapper the grid, or place the children directly.
+  - Give grid and flex children that hold text `min-width: 0`, and put wide tables in their own `overflow-x: auto` wrapper, so nothing forces horizontal scroll at 390px.
+  - Derive hover and active colours from tokens (`color-mix(in srgb, var(--accent), black 12%)` or an `--accent-hover` token). No raw hex in component rules.
+  - On touch layouts every control, including nav links and text links in flex rows, is at least 44px tall: `min-height: 44px; display: inline-flex; align-items: center`.
+  - Amounts, table numbers and timers get `font-variant-numeric: tabular-nums`. Status always has a text label (plus shape); red and green are for meaning only.
+  - Web fonts that fail to load fall back silently. When you review, confirm the intended families loaded.
 - **Real content.** Use realistic copy and data shapes. Do not invent statistics, customer logos, testimonials or awards for a real product; use clearly marked placeholders instead.
 
 ## Critique after building
 
 After implementing, review against the rubric in [design-critique.md](references/design-critique.md): identity, typography, hierarchy, colour, spacing, components, background, accessibility, responsive, interaction, performance.
 
-- **If a browser or screenshot tool is available** (browser automation, Playwright, Chrome DevTools, or `scripts/screenshot.sh`), render the page at a desktop and a mobile width and look at it. Review what you see, not what you intended.
+- **If a browser or screenshot tool is available** (browser automation, Playwright, Chrome DevTools, `scripts/check_render.py` or `scripts/screenshot.sh`), render the page at a desktop and a mobile width and look at it. Review what you see, not what you intended. `check_render.py <file-or-url>` reports overflow, collapsed grids, small touch targets and fonts that did not load; it finds problems, it does not approve a design, so still look at the screenshots.
 - **If no rendering tool is available**, review the code and end with: "Visual verification not performed: reviewed code only."
 - Fix clear problems directly (contrast failures, broken hierarchy, overflow, missing focus states). List judgement calls as suggestions.
 
@@ -150,7 +168,7 @@ Load a file only when its step needs it.
 | [design-anti-patterns.md](references/design-anti-patterns.md) | Anti-repetition detail, with alternatives for each reflex. |
 | [design-critique.md](references/design-critique.md) | Critique mode and the post-build review. |
 | [exploration-mode.md](references/exploration-mode.md) | Explore mode: three directions, how to present them, how to proceed. |
-| `examples/*.md` | Worked cases: [landing pages](examples/landing-pages.md), [dashboards](examples/dashboards.md), [developer tools](examples/developer-tools.md), [fintech](examples/fintech.md), [portfolios](examples/portfolios.md). Read one when the product matches. |
+| `examples/*.md` | Worked cases: [landing pages](examples/landing-pages.md), [dashboards](examples/dashboards.md), [developer tools](examples/developer-tools.md), [fintech](examples/fintech.md), [portfolios](examples/portfolios.md), [pricing pages](examples/pricing.md). Read one when the product matches. |
 
 The 20 style files: [swiss-international](references/styles/swiss-international.md), [editorial](references/styles/editorial.md), [brutalist](references/styles/brutalist.md), [neo-brutalist](references/styles/neo-brutalist.md), [luxury-minimal](references/styles/luxury-minimal.md), [japanese-minimalism](references/styles/japanese-minimalism.md), [bauhaus](references/styles/bauhaus.md), [art-deco](references/styles/art-deco.md), [industrial](references/styles/industrial.md), [retro-futurism](references/styles/retro-futurism.md), [organic](references/styles/organic.md), [maximalist](references/styles/maximalist.md), [monochromatic](references/styles/monochromatic.md), [corporate-institutional](references/styles/corporate-institutional.md), [neo-modern](references/styles/neo-modern.md), [terminal](references/styles/terminal.md), [scandinavian](references/styles/scandinavian.md), [contemporary-magazine](references/styles/contemporary-magazine.md), [experimental-typography](references/styles/experimental-typography.md), [architectural-minimalism](references/styles/architectural-minimalism.md).
 
@@ -158,6 +176,7 @@ The 20 style files: [swiss-international](references/styles/swiss-international.
 
 All live in `scripts/` next to this file, need no installs beyond Python 3 or a Chromium browser, and are safe to skip.
 
-- `scripts/scan_design.py <paths…>`: counts anti-repetition signals in HTML/CSS/JSX/TSX/Vue/Svelte files. Add `--json` for machine output.
+- `scripts/scan_design.py <paths…>`: counts anti-repetition signals in HTML/CSS/JSX/TSX/Vue/Svelte files, plus consistency, accessibility and correctness checks. Add `--json` for machine output, `--fail-on correctness` for CI.
 - `scripts/contrast.py`: WCAG contrast ratio for two hex colours, passed as **two separate arguments**: `python3 <skill-dir>/scripts/contrast.py "#5f5a52" "#fbf8f3"` (not one string like `"5f5a52 fbf8f3"`). `python3 <skill-dir>/scripts/contrast.py --tokens path/to/tokens.css` checks common text/surface pairs in a token file. `<skill-dir>` is the folder containing this file.
+- `scripts/check_render.py <file-or-url> [--widths 1440,390] [--shots dir]`: renders in a real browser (needs `pip install playwright` and a Chromium or Chrome) and reports horizontal overflow, text overlap or spill, touch targets under 44px, fonts that did not load, console errors and images without alt. Exit 1 on errors; exit 2 if no browser is available, in which case use `screenshot.sh`.
 - `scripts/screenshot.sh <url-or-file> [out-dir]`: headless Chrome screenshots at 1440px and 390px for the critique step.
