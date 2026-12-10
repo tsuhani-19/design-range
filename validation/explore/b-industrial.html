@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally — Direction B: Industrial treasury desk (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #16181b; --panel: #1e2125; --panel-head: #262a2f; --line: #343a41;
+  --text: #e3e6ea; --text-muted: #9aa3ad;
+  --signal: #ff7a1a; --signal-contrast: #111111;
+  --ok: #4cc38a; --warn: #f2c94c; --fault: #ff6b6b;
+  --focus-ring: #f2c94c;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 14px/1.4 "IBM Plex Sans", system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.bar { display: flex; align-items: center; gap: 24px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.bar b { font: 700 18px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; }
+.bar nav { display: flex; gap: 4px; }
+.bar nav a { font: 600 13px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; padding: 16px 10px; }
+.bar nav a[aria-current] { color: var(--text); box-shadow: inset 0 -2px 0 var(--signal); }
+.bar .env { margin-left: auto; font: 500 12px/1 var(--mono); color: var(--text-muted); }
+.grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "pos alerts" "ledger alerts"; gap: 1px; background: var(--line); }
+.panel { background: var(--panel); min-width: 0; }
+.panel__head { display: flex; justify-content: space-between; align-items: center; height: 32px; padding: 0 12px; background: var(--panel-head); font: 600 12px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.pos { grid-area: pos; } .alerts { grid-area: alerts; } .ledger { grid-area: ledger; }
+.readouts { display: grid; grid-template-columns: 2fr repeat(3, 1fr); }
+.readout { padding: 16px 12px; border-right: 1px solid var(--line); }
+.readout:last-child { border-right: 0; }
+.readout dt { font: 600 12px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+.readout dd { margin: 0; font: 500 22px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.readout--lead dd { font-size: 40px; }
+.readout small { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+.status { display: inline-flex; gap: 6px; align-items: center; font: 600 12px/1 var(--cond); text-transform: uppercase; letter-spacing: .06em; }
+.status::before { content: ""; width: 8px; height: 8px; background: currentColor; }
+.status--ok { color: var(--ok); } .status--warn { color: var(--warn); } .status--fault { color: var(--fault); }
+.status--ok::before { border-radius: 50%; } .status--fault::before { transform: rotate(45deg); }
+table { width: 100%; border-collapse: collapse; font: 13px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 12px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+td { padding: 9px 12px; border-bottom: 1px solid var(--line); height: 34px; }
+.num { text-align: right; }
+.alerts ul { list-style: none; margin: 0; padding: 0; }
+.alerts li { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.alerts p { margin: 0; color: var(--text); }
+.btn { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; background: var(--signal); color: var(--signal-contrast); border: 0; font: 700 13px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; justify-self: start; }
+.btn:hover { background: #ff9547; }
+.scroll { overflow-x: auto; }
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; grid-template-areas: "pos" "alerts" "ledger"; }
+  .readouts { grid-template-columns: 1fr 1fr; }
+  .readout--lead { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); }
+  .bar nav { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><b>Tally</b><nav aria-label="Primary"><a href="#" aria-current="page">Position</a><a href="#">Payables</a><a href="#">Receivables</a><a href="#">Forecast</a></nav><span class="env">USD · 09 DEC 09:14</span></header>
+<main class="grid">
+  <section class="panel pos" aria-labelledby="p1"><div class="panel__head"><span id="p1">Cash position · 4 accts</span><span class="status status--ok">Reconciled</span></div>
+    <dl class="readouts">
+      <div class="readout readout--lead"><dt>Available</dt><dd>284,190<small>USD</small></dd></div>
+      <div class="readout"><dt>Runway</dt><dd>7.4<small>mo</small></dd></div>
+      <div class="readout"><dt>Due 7d</dt><dd>18,920</dd></div>
+      <div class="readout"><dt>Overdue AR</dt><dd>6,300</dd></div>
+    </dl>
+  </section>
+  <section class="panel alerts" aria-labelledby="p2"><div class="panel__head"><span id="p2">Exceptions</span><span>2 open</span></div>
+    <ul>
+      <li><span class="status status--warn">Approval</span><p>AWS bill 2,316.40 due Fri exceeds auto-pay limit.</p><button class="btn" type="button">Approve</button></li>
+      <li><span class="status status--fault">Overdue 14d</span><p>Northwind Co. invoice #1038 · 4,100.00</p></li>
+    </ul>
+  </section>
+  <section class="panel ledger" aria-labelledby="p3"><div class="panel__head"><span id="p3">Ledger · last 24h</span><span>ACCT-ALL</span></div>
+    <div class="scroll"><table><thead><tr><th>Time</th><th>Counterparty</th><th>Acct</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>08:52</td><td>Fieldwork Studio</td><td>OPS-01</td><td class="num">+4,800.00</td></tr>
+        <tr><td>07:10</td><td>Gusto payroll hold</td><td>PAY-02</td><td class="num">−41,200.00</td></tr>
+        <tr><td>Mon</td><td>Stripe payout</td><td>OPS-01</td><td class="num">+9,612.55</td></tr>
+      </tbody></table></div>
+  </section>
+</main>
+</body>
+</html>

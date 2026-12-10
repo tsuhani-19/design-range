@@ -31,7 +31,7 @@ These requirements apply to every direction. A style that cannot meet them must 
 
 ## 2. Colour and contrast
 
-- Measure, don't guess: `python3 scripts/contrast.py <fg> <bg>`.
+- Measure, don't guess: `python3 <skill-dir>/scripts/contrast.py "#5f5a52" "#fbf8f3"` (foreground, then background, as two separate arguments; `<skill-dir>` is the folder containing `SKILL.md`).
 - Muted text is where most designs fail. Light grey on white (`#999` on `#fff` is 2.8:1) does not pass.
 - Text on images needs a solid panel or scrim.
 - Brand colours that fail as text can still be used for large display text (3:1), fills behind dark text, or decorative elements.

@@ -107,7 +107,15 @@ Restyle the settings screen. We use MUI; keep it.
 Use a Swiss International style for the docs homepage.
 ```
 
-Claude loads the skill on its own for design work. To call it directly, use `/design-range:design-range` (plugin install) or `/design-range` (manual or skills CLI install).
+### Invoking it directly
+
+Claude can pick DesignRange on its own for design requests, but that is not guaranteed: skill selection depends on the wording, and other installed design skills can win. In our tests it happened for about half of plain-language requests. When you want DesignRange, call it explicitly:
+
+```text
+/design-range:design-range Build a distinctive SaaS landing page for my AI developer tool.
+```
+
+This is the reliable way to activate it. The command above is for the Claude Code plugin install; with a manual or skills CLI install, the skill is not namespaced, so use `/design-range` instead.
 
 ## Styles
 

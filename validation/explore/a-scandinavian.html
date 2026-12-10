@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally — Direction A: Scandinavian calm (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #faf8f5; --surface-alt: #f0ece6; --surface-raised: #ffffff;
+  --text: #23272b; --text-muted: #5d646b; --border: #e2ddd5;
+  --accent: #3e6a8a; --accent-contrast: #ffffff; --accent-soft: #e3ecf2;
+  --sage: #dfe7dc; --blush: #f3e1dc; --mustard: #f2e2b3;
+  --pos: #2f6b3f; --warn-text: #7a5200;
+  --radius-sm: 8px; --radius-md: 12px;
+  --focus-ring: #3e6a8a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 16px/1.6 "Nunito Sans", system-ui, sans-serif; }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--surface-alt); padding: 24px 16px; }
+.brand { font-weight: 700; font-size: 20px; margin: 0 8px 32px; }
+.side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.side a { display: flex; min-height: 44px; align-items: center; padding: 0 12px; border-radius: var(--radius-sm); color: var(--text); text-decoration: none; }
+.side a:hover { background: var(--surface-raised); }
+.side a[aria-current] { background: var(--surface-raised); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+main { padding: 40px clamp(16px, 4vw, 56px); max-width: 1120px; }
+.greet { color: var(--text-muted); margin: 0; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 32px; }
+.lead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 28px 32px; margin-bottom: 24px; }
+.lead__label { margin: 0; color: var(--text-muted); font-size: 15px; }
+.lead__amount { margin: 4px 0 4px; font-size: clamp(40px, 6vw, 56px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.lead__delta { margin: 0; color: var(--pos); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-contrast); font-weight: 600; text-decoration: none; transition: background .2s ease-out; }
+.btn:hover { background: color-mix(in srgb, var(--accent), black 14%); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.tile { border-radius: var(--radius-md); padding: 20px; }
+.tile--sage { background: var(--sage); } .tile--blush { background: var(--blush); } .tile--mustard { background: var(--mustard); }
+.tile p { margin: 0; } .tile__label { font-size: 14px; color: var(--text); }
+.tile__value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile__note { font-size: 14px; }
+h2 { font-size: 20px; font-weight: 600; margin: 0 0 12px; }
+.list { list-style: none; margin: 0; padding: 0; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--border); }
+.list li:first-child { border-top: 0; }
+.list small { display: block; color: var(--text-muted); font-size: 14px; }
+.amt { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.flag { color: var(--warn-text); font-size: 14px; font-weight: 600; }
+.tag { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 99px; background: var(--mustard); color: var(--text); font-size: 13px; font-weight: 600; }
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .side { padding: 12px 16px; display: flex; align-items: center; gap: 16px; overflow-x: auto; }
+  .brand { margin: 0; }
+  .side ul { display: flex; }
+  .lead { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Primary">
+    <p class="brand">Tally</p>
+    <ul><li><a href="#" aria-current="page">Overview</a></li><li><a href="#">Accounts</a></li><li><a href="#">Bills</a></li><li><a href="#">Forecast</a></li></ul>
+  </nav>
+  <main>
+    <p class="greet">Tuesday 9 December</p>
+    <h1>Good morning, Rowan</h1>
+    <section class="lead" aria-labelledby="cash-l">
+      <div>
+        <p id="cash-l" class="lead__label">Cash across 4 accounts</p>
+        <p class="lead__amount">$284,190</p>
+        <p class="lead__delta">+$12,400 since last week</p>
+      </div>
+      <a class="btn" href="#">Pay a bill</a>
+    </section>
+    <div class="tiles">
+      <div class="tile tile--sage"><p class="tile__label">Runway at current burn</p><p class="tile__value">7.4 months</p><p class="tile__note">Healthy</p></div>
+      <div class="tile tile--mustard"><p class="tile__label">Bills due this week</p><p class="tile__value">$18,920</p><p class="tile__note">3 bills · 1 needs approval</p></div>
+      <div class="tile tile--blush"><p class="tile__label">Overdue invoices</p><p class="tile__value">$6,300</p><p class="tile__note">2 customers</p></div>
+    </div>
+    <h2>Recent activity</h2>
+    <ul class="list">
+      <li><span>Fieldwork Studio<small>Invoice #1042 paid</small></span><span class="amt">+$4,800.00</span></li>
+      <li><span>AWS<span class="tag">Needs approval</span><small>Bill due Fri</small></span><span class="amt">−$2,316.40</span></li>
+      <li><span>Payroll<small>Scheduled · 15 Dec</small></span><span class="amt">−$41,200.00</span></li>
+    </ul>
+  </main>
+</div>
+</body>
+</html>

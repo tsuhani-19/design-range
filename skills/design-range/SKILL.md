@@ -159,5 +159,5 @@ The 20 style files: [swiss-international](references/styles/swiss-international.
 All live in `scripts/` next to this file, need no installs beyond Python 3 or a Chromium browser, and are safe to skip.
 
 - `scripts/scan_design.py <paths…>`: counts anti-repetition signals in HTML/CSS/JSX/TSX/Vue/Svelte files. Add `--json` for machine output.
-- `scripts/contrast.py <fg> <bg>`: WCAG contrast ratio for two hex colours; `--tokens <file.css>` checks common text/surface pairs in a token file.
+- `scripts/contrast.py`: WCAG contrast ratio for two hex colours, passed as **two separate arguments**: `python3 <skill-dir>/scripts/contrast.py "#5f5a52" "#fbf8f3"` (not one string like `"5f5a52 fbf8f3"`). `python3 <skill-dir>/scripts/contrast.py --tokens path/to/tokens.css` checks common text/surface pairs in a token file. `<skill-dir>` is the folder containing this file.
 - `scripts/screenshot.sh <url-or-file> [out-dir]`: headless Chrome screenshots at 1440px and 390px for the critique step.
