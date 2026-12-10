@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- Fixed `SKILL.md` front matter. The 1.1.1 description contained a colon followed by a space in an unquoted value, which strict YAML parsers (including the `skills` installer) reject, so 1.1.1 could not be installed. Do not use 1.1.1.
+- The validator now also checks for this: a plain-scalar rule check, and a strict YAML parse when PyYAML is available.
+
 ## 1.1.1
 
 Found in the first real install test: the skill was installed correctly but Claude Code did not load it for "Build a landing page for a CI tool for monorepos. Single HTML file.", because the request never said "design".

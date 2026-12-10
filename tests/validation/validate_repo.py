@@ -151,6 +151,20 @@ def check_skill_metadata(root, r):
     text = read(path)
     fm, err = parse_frontmatter(text)
     r.check("metadata", fm is not None, f"SKILL.md frontmatter parses ({err or 'ok'})")
+    # Strict check: the plain-scalar rules that real YAML parsers (and the skills installer) enforce.
+    fm_desc_line = next((l for l in text.split("\n---", 1)[0].splitlines() if l.startswith("description:")), "")
+    fm_desc_val = fm_desc_line[len("description:"):].strip()
+    if fm_desc_val and fm_desc_val[0] not in "\"'>|":
+        r.check("metadata", ": " not in fm_desc_val and " #" not in fm_desc_val,
+                "unquoted description has no ': ' or ' #' (YAML would reject it)")
+    try:
+        import yaml
+        yaml.safe_load(text.split("---", 2)[1])
+        r.check("metadata", True, "frontmatter parses with a strict YAML parser")
+    except ImportError:
+        pass
+    except Exception as e:
+        r.check("metadata", False, f"frontmatter fails strict YAML parse: {str(e)[:80]}")
     if fm is None:
         return
     unknown = set(fm) - SPEC_FIELDS

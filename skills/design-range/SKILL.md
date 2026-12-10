@@ -1,10 +1,10 @@
 ---
 name: design-range
-description: Design intelligence for any user-interface work. ALWAYS use this skill. Use when you are about to write HTML, CSS, JSX, Vue, Svelte or Tailwind for anything a person will look at: web pages, landing pages, pricing pages, dashboards, app screens, forms, components, emails or design systems. Use it even when the request never says 'design' or 'style' (for example 'build a landing page for X', 'make a single HTML file', 'add a settings screen'). Also use it to restyle, polish or critique an existing UI, choose a visual style, layout, typography, palette or motion, or compare design directions. It produces a short Design Brief and a deliberate, non-default look before any code is written. Works inside React, Next.js, Vue, Svelte, plain HTML/CSS and Tailwind projects without replacing the stack.
+description: Design intelligence for any user-interface work. ALWAYS use this skill. Use when you are about to write HTML, CSS, JSX, Vue, Svelte or Tailwind for anything a person will look at (web pages, landing pages, pricing pages, dashboards, app screens, forms, components, emails or design systems). Use it even when the request never says 'design' or 'style' (for example 'build a landing page for X', 'make a single HTML file', 'add a settings screen'). Also use it to restyle, polish or critique an existing UI, choose a visual style, layout, typography, palette or motion, or compare design directions. It produces a short Design Brief and a deliberate, non-default look before any code is written. Works inside React, Next.js, Vue, Svelte, plain HTML/CSS and Tailwind projects without replacing the stack.
 license: MIT
 compatibility: Core skill is Markdown only. Optional helper scripts need Python 3 (scanner, contrast check) or a Chromium-based browser (screenshots).
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   homepage: "https://github.com/tsuhani-19/design-range"
 ---
 
