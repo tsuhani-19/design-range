@@ -11,7 +11,7 @@ DesignRange is an open-source [Agent Skill](https://agentskills.io) for Claude C
 /plugin install design-range@design-range
 ```
 
-> Status: v1.1.0. Tested with Claude Code only. A first baseline-versus-skill pilot is in [docs/baseline-comparison](docs/baseline-comparison/README.md). See [Known limitations](#known-limitations).
+> Status: v1.1.1. Tested with Claude Code only. A first baseline-versus-skill pilot is in [docs/baseline-comparison](docs/baseline-comparison/README.md). See [Known limitations](#known-limitations).
 
 ---
 

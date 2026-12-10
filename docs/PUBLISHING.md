@@ -42,9 +42,9 @@ Suggested repository topics: `agent-skills`, `claude-code`, `claude-code-plugin`
 The version lives in `.claude-plugin/plugin.json` and `SKILL.md` metadata; keep them equal (the validator checks this).
 
 ```bash
-git tag -a v1.1.0 -m "DesignRange 1.1.0"
-git push origin v1.1.0
-gh release create v1.1.0 --title "DesignRange 1.1.0" --notes-file CHANGELOG.md
+git tag -a v1.1.1 -m "DesignRange 1.1.1"
+git push origin v1.1.1
+gh release create v1.1.1 --title "DesignRange 1.1.1" --notes-file CHANGELOG.md
 ```
 
 ## 4. Check the install routes against the published repo

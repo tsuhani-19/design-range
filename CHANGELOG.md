@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+Found in the first real install test: the skill was installed correctly but Claude Code did not load it for "Build a landing page for a CI tool for monorepos. Single HTML file.", because the request never said "design".
+
+- Rewrote the `description` so the skill triggers on any request to build, restyle or critique something a person will look at, with or without the word "design".
+
 ## 1.1.0
 
 Changes driven by the first baseline-versus-skill pilot ([docs/baseline-comparison](docs/baseline-comparison/README.md)).
