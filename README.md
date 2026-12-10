@@ -93,6 +93,16 @@ git clone https://github.com/tsuhani-19/design-range.git
 cp -R design-range/skills/design-range ~/.claude/skills/design-range
 ```
 
+### Make it load every time
+
+Agents decide whether to load a skill from its description, so it can be skipped on a short prompt such as "build a landing page". In testing with Claude Code, a plain landing-page prompt did not load the skill by itself, while `/design-range <prompt>` did. To make it reliable, add this line to your project's `CLAUDE.md` (or `AGENTS.md`):
+
+```markdown
+For any request to build, restyle or review a user interface (web page, landing page, dashboard, screen, component), load the design-range skill first and write its Design Brief before writing any code.
+```
+
+Or call it directly: `/design-range Build a pricing page for ...`
+
 ## Usage examples
 
 ```text
@@ -168,6 +178,7 @@ This runs the repository validator (structure, metadata, links, style and layout
 ## Known limitations
 
 - **Only a small pilot benchmark.** One baseline-versus-skill run of five briefs, plus three skill-only variety pages, is in [docs/baseline-comparison](docs/baseline-comparison/README.md): one generation per cell, not blind, same session and model. The protocol for a fuller test (three or more runs per brief, scored blind) is in [`tests/fixtures/briefs/`](tests/fixtures/briefs/). Read the pilot as encouraging, not as a measured improvement.
+- **Automatic loading is not guaranteed.** The skill can be skipped on short prompts. Use the `CLAUDE.md` line under [Install](#install) or invoke it with `/design-range`.
 - **Tested with Claude Code only.** Other agents that read Agent Skills may work; they have not been tried.
 - **The scanner is heuristic.** `scan_design.py` counts patterns with regular expressions. It is a prompt for review, not a verdict, and it will flag deliberate choices.
 - **Visual verification needs a browser.** Without Chrome or Chromium, critique falls back to code review, and the report says so. `check_render.py` additionally needs `pip install playwright`.
