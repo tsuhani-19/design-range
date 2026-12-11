@@ -4,20 +4,20 @@ description: Design intelligence for any user-interface work. ALWAYS use this sk
 license: MIT
 compatibility: Core skill is Markdown only. Optional helper scripts need Python 3 (scanner, contrast check) or a Chromium-based browser (screenshots).
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   homepage: "https://github.com/tsuhani-19/design-range"
 ---
 
 # DesignRange
 
-DesignRange gives you a wider design vocabulary and a habit of choosing from it on purpose. It does not ban techniques. It asks you to decide what the product needs, pick a coherent direction, build it with tokens, and check the result honestly.
+DesignRange gives you a wider design vocabulary and a habit of choosing from it on purpose. The sameness in generated interfaces comes from skipping the decision, not from any one technique, so nothing is banned: gradients, glass and rounded cards are fine when they are chosen and the choice has a reason. It asks you to decide what the product needs, pick a coherent direction, build it with tokens, and check the result honestly.
 
 ## Ground rules
 
 1. **The brief wins.** If the user names a style, brand, reference site, design system or component library, follow it. Use this library only to fill what the user left open.
 2. **Fit the project.** Keep the existing framework, styling approach, component library, naming and file layout. Never add Tailwind, shadcn/ui or any dependency just to apply a style. See [framework-adaptation.md](references/framework-adaptation.md).
 3. **No questionnaires.** Infer from the request and the codebase. Ask at most one question, and only when a wrong guess would waste substantial work (for example: "public marketing site or internal tool?"). Otherwise state your assumption and proceed.
-4. **Reasons, not reflexes.** Gradients, glass, rounded cards, shadows and glow are allowed when the direction calls for them. Name the reason. See [Anti-repetition check](#anti-repetition-check).
+4. **Reasons, not reflexes.** Gradients, glass, rounded cards, shadows and glow are allowed when the direction calls for them. The problem is using them out of habit, not using them. Name the reason. See [Anti-repetition check](#anti-repetition-check).
 5. **Accessibility is the floor.** Every direction must meet [accessibility.md](references/accessibility.md): 4.5:1 body contrast, visible focus, keyboard reach, reduced motion, 44px touch targets on touch layouts.
 6. **Say what you verified.** Never claim a visual review you did not perform. A clean scanner run is not a visual review: layout bugs (collapsed grids, overflow, invalid CSS that the browser silently drops) only show up when the page is rendered.
 
@@ -28,6 +28,7 @@ DesignRange gives you a wider design vocabulary and a habit of choosing from it 
 | **Build** (default) | "build / make / design / create a page, screen, app, component" | Run the decision engine, write a short Design Brief, implement, then critique. |
 | **Explore** | "show me options", "a few directions", "explore", "moodboard", "which style" | Propose three meaningfully different directions and let the user choose before major implementation. Load [exploration-mode.md](references/exploration-mode.md). |
 | **Critique** | "review / critique / audit / what's wrong with this UI" | Inspect (rendered if possible) and report with fixes. Load [design-critique.md](references/design-critique.md). Implement fixes only if asked or clearly expected. |
+| **Extend** | A new page or screen in a project that already has a `DESIGN.md` | Reuse its direction and tokens. Write a short page delta (task, hierarchy, layout, new components), build, then update `DESIGN.md`. Load [design-memory.md](references/design-memory.md). |
 | **Refine** | "make it bolder / calmer / more premium / fix the spacing / better typography" | Skip the full brief. Identify the current direction, load only the relevant reference, change that dimension, keep everything else. |
 | **Quick** | Small component, single fix, or the user says "just do it" | Collapse the brief to two lines (direction + key tokens) and build. Still match existing tokens. |
 
@@ -41,7 +42,7 @@ Before deciding anything, spend a minute looking:
 - Existing tokens: CSS custom properties, Tailwind theme, theme objects, `DESIGN.md` or design-system docs.
 - Fonts already loaded (`<link>` tags, `next/font`, `@font-face`, `@fontsource/*`).
 - Component library in use (MUI, Chakra, Mantine, Radix, shadcn/ui, Vuetify, Skeleton, Bits UI, etc.).
-- If a `DESIGN.md` or prior Design Brief exists, it is the direction. Extend it; do not restart.
+- If a `DESIGN.md` or prior Design Brief exists, it is the direction. Read it first, do not re-pick a style, and extend it with a page-level brief (Extend mode). See [design-memory.md](references/design-memory.md).
 
 If the project already has a strong visual system, you are in Refine mode within that system, even for new pages.
 
@@ -64,13 +65,14 @@ Work through these twelve steps quickly. Most take one sentence. Write the resul
 
 ### Design Brief template
 
-Keep it short. Put it in your reply before the code. In a real project, offer to save it as `DESIGN.md` so later work stays consistent.
+Keep it short. Put it in your reply before the code. In a real project, then write it to `DESIGN.md` so the next page and the next session start from the same direction; rules, the file template and the bare-folder exception are in [design-memory.md](references/design-memory.md).
 
 ```markdown
 **Design Brief**
 - Product / users / primary task: …
 - Hierarchy: 1) … 2) … 3) … · content shape: …
 - Direction: <style> — because … (rejected: <style>, because …)
+- Boldness: quiet | balanced | bold — because … · signature move (bold only): … · domain cap: …
 - Layout: <pattern(s)> · navigation: …
 - Type: <display> / <text> / <mono?> · scale: … · measure: …
 - Tokens: surface …, text …, accent … (roles, not just hex)
@@ -87,9 +89,13 @@ Use the product-to-direction matrix in [visual-styles.md](references/visual-styl
 - **The first entry is not the answer.** Candidates are ordered by general fit, so taking the first one every time rebuilds a default. Name two finalists, score each against users, primary task, content shape and brand tone, and pick on the score. Put both in the brief's Direction line.
 - **Score each candidate** against users, primary task and content shape. Pick the best fit, not the most fashionable.
 - **Avoid the gravity wells.** For unrelated projects, agents drift to the same two looks: "Neo-modern SaaS" (soft gradients, rounded cards, Inter) and "dark technical" (near-black, neon accent, mono labels). If your top pick is one of these, confirm the product genuinely calls for it, and write the reason in the brief.
-- **Vary when the fit is close.** If two candidates fit equally, prefer the one with a different type classification and layout pattern from the direction most recently used in this conversation or recorded in the project.
+- **Vary across projects, stay consistent within one.** If two candidates fit equally for a new, unrelated project, prefer the one with a different type classification and layout pattern from the direction you used most recently elsewhere. Inside one project that already has a `DESIGN.md`, do the opposite: keep its direction.
 - **Respect the domain.** A bank, a hospital portal or a government form needs trust and clarity before novelty; choose experimental styles only when the brand and audience support them.
 - **Adapt, don't paste.** A style is a starting system. Adjust it to the product's content and brand, and keep the accessibility floor.
+
+## Boldness
+
+Style says what the interface looks like; boldness says how far it goes: **quiet**, **balanced** (default) or **bold**. Read it from the request ("clean, professional" is quiet; "bold, crazy, memorable" is bold; no signal is balanced) and write it in the brief. Bold comes from scale, colour blocking, typography and structure, never from added glow or gradients, needs one named signature move, and never lowers the accessibility floor. Banks, health, government and legal products cap at balanced unless the user says otherwise. Full rules, a dimension table and a worked case: [boldness.md](references/boldness.md) and [examples/bold.md](examples/bold.md).
 
 ## Anti-repetition check
 
@@ -167,8 +173,10 @@ Load a file only when its step needs it.
 | [accessibility.md](references/accessibility.md) | Always applies; read when unsure about a floor requirement. |
 | [design-anti-patterns.md](references/design-anti-patterns.md) | Anti-repetition detail, with alternatives for each reflex. |
 | [design-critique.md](references/design-critique.md) | Critique mode and the post-build review. |
+| [boldness.md](references/boldness.md) | Choosing how far to push the design (quiet, balanced, bold), or when the user says bolder, calmer, crazy, safe. |
+| [design-memory.md](references/design-memory.md) | A project has, or should get, a `DESIGN.md`: writing it after the first brief, and extending it for later pages. |
 | [exploration-mode.md](references/exploration-mode.md) | Explore mode: three directions, how to present them, how to proceed. |
-| `examples/*.md` | Worked cases: [landing pages](examples/landing-pages.md), [dashboards](examples/dashboards.md), [developer tools](examples/developer-tools.md), [fintech](examples/fintech.md), [portfolios](examples/portfolios.md), [pricing pages](examples/pricing.md). Read one when the product matches. |
+| `examples/*.md` | Worked cases: [landing pages](examples/landing-pages.md), [dashboards](examples/dashboards.md), [developer tools](examples/developer-tools.md), [fintech](examples/fintech.md), [portfolios](examples/portfolios.md), [pricing pages](examples/pricing.md), [a bold landing page](examples/bold.md). Read one when the product matches. |
 
 The 20 style files: [swiss-international](references/styles/swiss-international.md), [editorial](references/styles/editorial.md), [brutalist](references/styles/brutalist.md), [neo-brutalist](references/styles/neo-brutalist.md), [luxury-minimal](references/styles/luxury-minimal.md), [japanese-minimalism](references/styles/japanese-minimalism.md), [bauhaus](references/styles/bauhaus.md), [art-deco](references/styles/art-deco.md), [industrial](references/styles/industrial.md), [retro-futurism](references/styles/retro-futurism.md), [organic](references/styles/organic.md), [maximalist](references/styles/maximalist.md), [monochromatic](references/styles/monochromatic.md), [corporate-institutional](references/styles/corporate-institutional.md), [neo-modern](references/styles/neo-modern.md), [terminal](references/styles/terminal.md), [scandinavian](references/styles/scandinavian.md), [contemporary-magazine](references/styles/contemporary-magazine.md), [experimental-typography](references/styles/experimental-typography.md), [architectural-minimalism](references/styles/architectural-minimalism.md).
 

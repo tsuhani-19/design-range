@@ -42,7 +42,7 @@ Suggested repository topics: `agent-skills`, `claude-code`, `claude-code-plugin`
 The version lives in `.claude-plugin/plugin.json` and `SKILL.md` metadata; keep them equal (the validator checks this).
 
 ```bash
-git tag -a v1.1.2 -m "DesignRange 1.1.2"
+git tag -a v1.2.0 -m "DesignRange 1.2.0"
 git push origin v1.1.2
 gh release create v1.1.2 --title "DesignRange 1.1.2" --notes-file CHANGELOG.md
 ```

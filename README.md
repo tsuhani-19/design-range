@@ -11,7 +11,7 @@ DesignRange is an open-source [Agent Skill](https://agentskills.io) for Claude C
 /plugin install design-range@design-range
 ```
 
-> Status: v1.1.2. Tested with Claude Code only. A first baseline-versus-skill pilot is in [docs/baseline-comparison](docs/baseline-comparison/README.md). See [Known limitations](#known-limitations).
+> Status: v1.2.0. Tested with Claude Code only. A first baseline-versus-skill pilot is in [docs/baseline-comparison](docs/baseline-comparison/README.md). See [Known limitations](#known-limitations).
 
 ---
 
@@ -19,7 +19,7 @@ DesignRange is an open-source [Agent Skill](https://agentskills.io) for Claude C
 
 Ask a coding agent for a landing page and you usually get the same page: centred hero, gradient headline, two buttons, three rounded feature cards, an Inter font, a violet accent, a soft shadow. Each part is fine. Chosen by habit, every time, the result looks generic and says nothing about the product.
 
-Banning those techniques doesn't fix it. A gradient is right for some products. What helps is a **range of options** to choose from, a **process** for choosing, and a **check** that the choice was made for a reason.
+The sameness comes from skipping the decision, not from the gradient. Banning those techniques doesn't fix it. A gradient is right for some products. What helps is a **range of options** to choose from, a **process** for choosing, and a **check** that the choice was made for a reason.
 
 ## What DesignRange gives the agent
 
@@ -29,6 +29,8 @@ Banning those techniques doesn't fix it. A gradient is right for some products. 
 | **20 visual styles** | Swiss International to Terminal to Organic. Each style file has 13 sections, a token block and a working CSS example. |
 | **33 layout patterns** | Each with when to use it, when not to, hierarchy, responsive behaviour and structure. Covers marketing pages, dashboards, editors, wizards, boards and canvases. |
 | **Design libraries** | Typography (about 20 pairings, scale, fluid type, loading), colour (token architecture, 11 strategies, OKLCH, dark mode), backgrounds (15 techniques), motion (tokens, 10 patterns, reduced motion), components, responsive design and accessibility. |
+| **Boldness dial** | Quiet, balanced or bold, read from the request and written into the brief. Bold comes from scale, colour blocking, type and structure (never added glow), needs one named signature move and keeps the accessibility floor. |
+| **Design memory** | The first brief is saved to a `DESIGN.md` in your project. Later pages and later sessions read it and extend it with a short page-level brief instead of picking a new style, so a site keeps one direction. |
 | **Explore mode** | Three directions that differ on structure, not only colour, each with a brief and a recommendation. |
 | **Anti-repetition check** | A table of common reflexes (gradient text, glass, big radii, card grids, default accent...). The agent may use any of them if it names why. |
 | **Critique mode** | A rubric and report format that states the level of verification: rendered and inspected, or code only. |
@@ -102,6 +104,12 @@ For any request to build, restyle or review a user interface (web page, landing 
 ```
 
 Or call it directly: `/design-range Build a pricing page for ...`
+
+**Plugin route: automatic reminder.** If you install DesignRange as a plugin (`/plugin install design-range@design-range`), it also ships a small `UserPromptSubmit` hook. When a prompt looks like UI work, the hook adds a one-line reminder to load the skill and write its Design Brief. It only adds context, never blocks a prompt, and does nothing with the `npx skills add` route. Turn it off with `export DESIGN_RANGE_HOOK=off`. Run `/hooks` in Claude Code to confirm it is registered.
+
+### Does the direction carry across pages and sessions?
+
+Yes, through a file, not through the agent's memory. After the first Design Brief in a real project, the skill writes it to `DESIGN.md` (direction, tokens, type, layout rules, pages built, and a short log). On the next page or in a new session, the agent reads that file first, keeps the direction, writes only a short brief for the new page, and updates the file afterwards. A bare folder with one file gets an offer instead of a write, and "just a quick mock" skips it. The file is plain Markdown you can edit, commit and review. If you ask for a different look, the agent changes direction on purpose and logs why. Details: [design-memory.md](skills/design-range/references/design-memory.md).
 
 ## Usage examples
 
@@ -178,6 +186,7 @@ This runs the repository validator (structure, metadata, links, style and layout
 ## Known limitations
 
 - **Only a small pilot benchmark.** One baseline-versus-skill run of five briefs, plus three skill-only variety pages, is in [docs/baseline-comparison](docs/baseline-comparison/README.md): one generation per cell, not blind, same session and model. The protocol for a fuller test (three or more runs per brief, scored blind) is in [`tests/fixtures/briefs/`](tests/fixtures/briefs/). Read the pilot as encouraging, not as a measured improvement.
+- **The hook is new.** It is unit-tested as a script, but it has not yet been exercised end to end inside Claude Code. Automatic loading is not guaranteed on any route.
 - **Automatic loading is not guaranteed.** The skill can be skipped on short prompts. Use the `CLAUDE.md` line under [Install](#install) or invoke it with `/design-range`.
 - **Tested with Claude Code only.** Other agents that read Agent Skills may work; they have not been tried.
 - **The scanner is heuristic.** `scan_design.py` counts patterns with regular expressions. It is a prompt for review, not a verdict, and it will flag deliberate choices.

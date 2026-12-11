@@ -48,6 +48,10 @@ claude plugin install design-range@design-range
 claude --plugin-dir ./design-range
 ```
 
+### The auto-load hook
+
+The plugin includes a `UserPromptSubmit` hook (`hooks/hooks.json`). When a prompt looks like UI work ("build a landing page", "redesign the dashboard"), it adds a short reminder to load the design-range skill. It does nothing for other prompts, never blocks, and is not part of the `npx skills add` or manual routes. Run `/hooks` to see it, and `export DESIGN_RANGE_HOOK=off` to silence it.
+
 ### Use the plugin
 
 Plugin skills are namespaced. Claude loads the skill on its own when a request involves UI design, or you can call it directly:

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0
+
+Two problems found in real install tests, plus features people asked for.
+
+### Added
+- **Boldness dial.** Quiet, balanced (default) or bold, read from the request and written into the Design Brief. Bold comes from scale, colour blocking, type and structure, needs one named signature move, never lowers the accessibility floor, and caps at balanced for banks, health, government and legal. New `references/boldness.md` and `examples/bold.md`.
+- **Auto-load hook (plugin route).** `hooks/hooks.json` plus `hooks/ui_prompt_reminder.py` add a one-line reminder to the agent's context when a prompt looks like UI work, so the skill is loaded even on short prompts such as "build a landing page". It only adds context, never blocks, and can be turned off with `DESIGN_RANGE_HOOK=off`. It applies when DesignRange is installed as a plugin, not with `npx skills add`.
+
+- **Design memory.** The first brief in a real project is now written to `DESIGN.md`, and later pages and sessions read it and extend it (new Extend mode and `references/design-memory.md`). Previously saving it was only an offer, and in testing nothing was saved, so new sessions re-picked a style. The auto-load hook tells the agent to extend an existing `DESIGN.md`.
+
+### Changed
+- The skill now states its premise directly: the sameness comes from skipping the decision, not from any one technique. The "Vary when the fit is close" rule is scoped to unrelated projects; inside a project with a `DESIGN.md` the direction stays.
+- The Design Brief template has a Boldness line.
+- The worked bold example records a real contrast catch: near-black on `#e63a1e` is 4.49:1, which fails body text; `#ee4b30` gives 5.11:1.
+
+### Test coverage
+- New unit tests for the hook (matching, quiet cases, bad input, opt-out, hooks.json, DESIGN.md awareness) and the validator now requires the new files.
+
 ## 1.1.2
 
 - Fixed `SKILL.md` front matter. The 1.1.1 description contained a colon followed by a space in an unquoted value, which strict YAML parsers (including the `skills` installer) reject, so 1.1.1 could not be installed. Do not use 1.1.1.

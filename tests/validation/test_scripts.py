@@ -189,6 +189,72 @@ class RenderCheckTests(unittest.TestCase):
                 self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
 
 
+HOOK = os.path.join(ROOT, "hooks", "ui_prompt_reminder.py")
+
+
+def run_hook(stdin_text, env=None):
+    e = dict(os.environ)
+    e.pop("DESIGN_RANGE_HOOK", None)
+    e.update(env or {})
+    return subprocess.run([sys.executable, HOOK], input=stdin_text, capture_output=True, text=True, env=e)
+
+
+class PromptHookTests(unittest.TestCase):
+    def prompt(self, text, env=None):
+        return run_hook(json.dumps({"prompt": text}), env)
+
+    def test_ui_prompts_get_a_reminder(self):
+        for text in ("Build a landing page for a CI tool for monorepos. Single HTML file.",
+                     "make the dashboard look better", "design a login screen",
+                     "redesign our pricing page", "style the page with tailwind"):
+            with self.subTest(text=text):
+                res = self.prompt(text)
+                self.assertEqual(res.returncode, 0)
+                out = json.loads(res.stdout)["hookSpecificOutput"]
+                self.assertEqual(out["hookEventName"], "UserPromptSubmit")
+                self.assertIn("design-range", out["additionalContext"])
+
+    def test_other_prompts_stay_quiet(self):
+        for text in ("fix the null pointer in auth.py", "take a screenshot of the terminal",
+                     "refactor the css build pipeline", "explain how a hash map works",
+                     "/design-range build a pricing page", "use design-range for this landing page"):
+            with self.subTest(text=text):
+                res = self.prompt(text)
+                self.assertEqual(res.returncode, 0)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_never_fails_on_bad_input(self):
+        for raw in ("", "not json", "[]", json.dumps({"prompt": 5}), json.dumps({})):
+            with self.subTest(raw=raw):
+                res = run_hook(raw)
+                self.assertEqual(res.returncode, 0)
+                self.assertEqual(res.stdout.strip(), "")
+
+    def test_existing_design_file_changes_the_reminder(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "DESIGN.md"), "w").write("# Design direction\n")
+            res = run_hook(json.dumps({"prompt": "add a pricing page", "cwd": d}))
+            self.assertEqual(res.returncode, 0)
+            text = json.loads(res.stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("DESIGN.md", text)
+            self.assertIn("do not pick a new style", text)
+        with tempfile.TemporaryDirectory() as d:
+            res = run_hook(json.dumps({"prompt": "add a pricing page", "cwd": d}))
+            text = json.loads(res.stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertNotIn("do not pick a new style", text)
+
+    def test_opt_out(self):
+        res = self.prompt("build a landing page", {"DESIGN_RANGE_HOOK": "off"})
+        self.assertEqual(res.returncode, 0)
+        self.assertEqual(res.stdout.strip(), "")
+
+    def test_hooks_json_points_at_the_script(self):
+        cfg = json.load(open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8"))
+        cmd = cfg["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/ui_prompt_reminder.py", cmd)
+
+
 class ScreenshotScriptTests(unittest.TestCase):
     def test_usage_error(self):
         res = subprocess.run(["bash", os.path.join(SCRIPTS, "screenshot.sh")], capture_output=True, text=True)
