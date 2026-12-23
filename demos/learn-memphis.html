@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squiggle Club — Memphis learning app (DesignRange demo)</title>
+<!--
+Design Brief
+- Direction: Memphis: a drawing-with-code club for 8 to 12 year olds; parents read and pay, kids decide if it's fun. Playful shapes frame calm, readable content. (Rejected: Neo-brutalist, loud components would make the parent-facing information feel less trustworthy.)
+- Layout: overlapping composition hero (pattern 11) with decoration outside the text column, then a bento of what kids make (pattern 20) and a plain parent FAQ
+- Type: Bricolage Grotesque 800 for headlines, Rubik 400/600 for reading at 18px
+- Tokens: surface #fffaf0, alt #ffffff, text #1a1a1a, muted #4d4a45, accent #d1006f, cobalt #2b50c8, sun #ffd23f, teal #00a6a6
+- Background: cream with a few hand-placed shapes and one dot panel; decoration never sits behind paragraphs
+- Shape: 3px black outlines, hard 5px offset shadows on buttons only, radius 0 or fully round
+- Motion: buttons press in with a short overshoot; shapes wobble on hover; none under reduced motion
+- Responsive: shapes shrink and move to the top band; bento becomes one column
+- Deliberate exceptions: none
+Fictional club. Prices and names are illustrative.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #fffaf0; --surface-alt: #ffffff; --text: #1a1a1a; --text-muted: #4d4a45; --accent: #d1006f;
+  --cobalt: #2b50c8; --sun: #ffd23f; --teal: #00a6a6; --line: #1a1a1a;
+  --display: "Bricolage Grotesque", "Arial Black", sans-serif; --sans: "Rubik", system-ui, sans-serif;
+  --pop: cubic-bezier(.34, 1.56, .64, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 18px/1.6 var(--sans); }
+main { overflow-x: clip; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+
+header.top .wrap { display: flex; align-items: center; gap: 20px; padding-block: 16px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 800 22px/1 var(--display); color: var(--text); text-decoration: none; }
+.logo svg { width: 36px; height: 20px; }
+header nav { display: flex; gap: 24px; margin-left: auto; }
+header nav a { color: var(--text); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+header nav a:hover { color: var(--accent); }
+
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border: 3px solid var(--line); border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; font: 600 18px/1 var(--sans); box-shadow: 5px 5px 0 var(--line); transition: translate .2s var(--pop), box-shadow .2s var(--pop); }
+.btn:hover { translate: -2px -2px; box-shadow: 7px 7px 0 var(--line); }
+.btn:active { translate: 5px 5px; box-shadow: 0 0 0 var(--line); }
+.btn--alt { background: var(--surface-alt); color: var(--text); }
+.btn--sm { min-height: 44px; padding: 0 18px; font-size: 16px; box-shadow: 3px 3px 0 var(--line); }
+
+.hero { position: relative; isolation: isolate; padding-block: 56px 88px; }
+.hero .copy { max-width: 600px; position: relative; }
+.hero h1 { margin: 0 0 20px; font: 800 clamp(46px, 7vw, 96px)/.95 var(--display); letter-spacing: -.02em; }
+.hero h1 em { font-style: normal; color: var(--cobalt); }
+.hero p { margin: 0 0 30px; max-width: 42ch; color: var(--text-muted); font-size: 20px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 16px; }
+.hero .small { margin-top: 18px; font-size: 16px; color: var(--text-muted); }
+.shapes { position: absolute; inset: 0 0 0 auto; width: 46%; z-index: -1; }
+.shape { position: absolute; border: 3px solid var(--line); transition: rotate .3s var(--pop); }
+.hero:hover .shape { rotate: 8deg; }
+.circle { width: 210px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--line) 2px, transparent 2.6px) 0 0 / 14px 14px, var(--sun); right: 12%; top: 6%; }
+.tri { width: 180px; height: 156px; border: 0; right: 44%; top: 44%; }
+.tri svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.half { width: 160px; height: 80px; border-radius: 160px 160px 0 0; background: var(--accent); right: 4%; top: 58%; }
+.squig { position: absolute; right: 8%; bottom: 0; width: 260px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='28'%3E%3Cpath d='M0 14q10-16 20 0t20 0' fill='none' stroke='%231a1a1a' stroke-width='3'/%3E%3C/svg%3E") repeat-x; }
+.sticker { position: absolute; right: 30%; top: 4%; width: 110px; aspect-ratio: 1; display: grid; place-items: center; text-align: center; border-radius: 50%; background: var(--cobalt); color: #fff; border: 3px solid var(--line); rotate: 10deg; font: 600 15px/1.15 var(--sans); }
+
+.makes { padding-block: 24px 72px; }
+.makes h2, .faq h2 { font: 800 clamp(32px, 4.4vw, 54px)/1 var(--display); margin: 0 0 8px; }
+.makes .sub { margin: 0 0 28px; color: var(--text-muted); }
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.card { border: 3px solid var(--line); background: var(--surface-alt); padding: 22px; position: relative; overflow: hidden; }
+.card h3 { margin: 0 0 6px; font: 800 26px/1.1 var(--display); }
+.card p { margin: 0; color: var(--text-muted); font-size: 17px; }
+.card .art { height: 150px; margin: -22px -22px 18px; border-bottom: 3px solid var(--line); position: relative; }
+.a1 { background: repeating-linear-gradient(45deg, var(--sun) 0 14px, var(--surface-alt) 14px 28px); }
+.a1::after { content: ""; position: absolute; left: 50%; top: 50%; width: 80px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--accent); border: 3px solid var(--line); }
+.a2 { background: radial-gradient(circle, var(--line) 2px, transparent 2.6px) 0 0 / 16px 16px, #e9f4ff; }
+.a2::after { content: ""; position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; background: var(--teal); border: 3px solid var(--line); rotate: 12deg; }
+.a3 { background: var(--cobalt); }
+.a3::after { content: ""; position: absolute; inset: 30px 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='28'%3E%3Cpath d='M0 14q10-16 20 0t20 0' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E") repeat; }
+.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: center; background: var(--sun); }
+.wide p { color: var(--text); }
+.wide code { display: block; background: var(--surface-alt); border: 3px solid var(--line); padding: 14px 16px; font: 15px/1.6 ui-monospace, Menlo, monospace; white-space: pre; overflow-x: auto; }
+.price { display: flex; flex-direction: column; justify-content: center; gap: 10px; background: #ffe0ef; }
+.price strong { font: 800 44px/1 var(--display); }
+.price p { color: #3d3a36; }
+.price a { color: var(--text); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+
+.faq { padding-block: 16px 72px; }
+.faq dl { margin: 24px 0 0; border-top: 3px solid var(--line); }
+.faq dt { font-weight: 600; font-size: 20px; padding-top: 18px; }
+.faq dd { margin: 4px 0 0; padding-bottom: 18px; border-bottom: 1px solid var(--line); color: var(--text-muted); max-width: 64ch; }
+footer .wrap { border-top: 3px solid var(--line); padding-block: 18px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; color: var(--text-muted); font-size: 16px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 860px) {
+  header nav { display: none; }
+  header .btn--sm { margin-left: auto; }
+  .hero { padding-top: 220px; }
+  .shapes { inset: 0; width: auto; height: 210px; }
+  .circle { width: 140px; right: 6%; top: 24px; }
+  .tri { width: 112px; height: 97px; right: auto; left: 6%; top: 70px; }
+  .half { width: 110px; height: 55px; border-radius: 110px 110px 0 0; right: 46%; top: 140px; }
+  .sticker { width: 92px; right: 42%; top: 10px; font-size: 13px; }
+  .squig { display: none; }
+  .bento, .wide { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .shape { transition: none; } .hero:hover .shape { rotate: 0deg; } .btn:hover { translate: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><svg viewBox="0 0 36 20" aria-hidden="true"><path d="M2 10q4-8 8 0t8 0 8 0 8 0" fill="none" stroke="#d1006f" stroke-width="4" stroke-linecap="round"/></svg>Squiggle Club</a>
+    <nav aria-label="Main"><a href="#makes">What kids make</a><a href="#faq">For parents</a><a href="#faq">Price</a></nav>
+    <a class="btn btn--sm btn--alt" href="#">Log in</a>
+  </div>
+</header>
+<main>
+  <section class="hero wrap" aria-labelledby="h">
+    <div class="shapes" aria-hidden="true">
+      <span class="shape circle"></span><span class="shape tri"><svg viewBox="0 0 180 156"><path d="M90 3 L177 153 H3 Z" fill="#00a6a6" stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round"/></svg></span><span class="shape half"></span><span class="squig"></span>
+      <span class="sticker">Ages<br>8 to 12</span>
+    </div>
+    <div class="copy">
+      <h1 id="h">Draw with <em>code</em>. Make it wiggle.</h1>
+      <p>Weekly online sessions where kids write tiny programs that draw patterns, monsters and moving posters. Small groups, real teachers, no screens full of quizzes.</p>
+      <div class="cta">
+        <a class="btn" href="#">Book a free session</a>
+        <a class="btn btn--alt" href="#makes">See what kids make</a>
+      </div>
+      <p class="small">Saturday and Wednesday groups · six kids per teacher</p>
+    </div>
+  </section>
+
+  <section class="makes wrap" id="makes" aria-labelledby="m">
+    <h2 id="m">Things kids made last term</h2>
+    <p class="sub">Every project starts from a blank page and ends up on the fridge (printed) or in the club gallery.</p>
+    <div class="bento">
+      <article class="card"><div class="art a1" role="img" aria-label="Striped poster with a pink circle"></div><h3>Stripe posters</h3><p>Loops and colour lists. Week 2.</p></article>
+      <article class="card"><div class="art a2" role="img" aria-label="Tilted teal square on a dotted grid"></div><h3>Tilt and turn</h3><p>Rotation with angles they can see. Week 4.</p></article>
+      <article class="card"><div class="art a3" role="img" aria-label="Yellow squiggles on blue"></div><h3>Squiggle storms</h3><p>Random numbers, used on purpose. Week 6.</p></article>
+      <article class="card wide"><div><h3>Real code, kid-sized</h3><p>Kids type every line. Teachers explain what each word does, then let them break it.</p></div><code>repeat 12 times:
+  draw circle size 40
+  turn 30
+  colour next</code></article>
+      <article class="card price"><strong>£12 a week</strong><p>Billed monthly. Cancel any time, siblings half price.</p><a href="#faq">Price details</a></article>
+    </div>
+  </section>
+
+  <section class="faq wrap" id="faq" aria-labelledby="f">
+    <h2 id="f">For parents</h2>
+    <dl>
+      <dt>Does my child need to know how to code?</dt><dd>No. Most kids start without any experience. They need to be able to read short sentences and use a keyboard.</dd>
+      <dt>How long is a session?</dt><dd>45 minutes, once a week, with a 5 minute stretch break. Sessions are recorded for the group only.</dd>
+      <dt>Who are the teachers?</dt><dd>Primary school teachers and designers with safeguarding checks. You can meet them in the free first session.</dd>
+    </dl>
+  </section>
+</main>
+<footer><div class="wrap"><span>Squiggle Club is a fictional club made for a DesignRange demo.</span><a href="index.html">All demos</a></div></footer>
+</body>
+</html>

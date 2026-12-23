@@ -72,3 +72,17 @@ Research date: 9 December 2026. Sources are public repositories and official doc
 - A deterministic linter with dozens of rules and SARIF output (Impeccable does this well). DesignRange ships a small heuristic scanner that reports signals for the agent to justify, not a CI gate.
 - Bundled photography or theme screenshots inside the skill (keeps the skill small and avoids licensing questions).
 - Per-agent build pipelines. DesignRange is one Agent Skills folder plus a Claude Code plugin manifest; other agents use it through the skills CLI where they support the Agent Skills format.
+
+## Update, 15 December 2026: what the wider field does, and what 1.1 added
+
+A second round looked at roundups and test write-ups that compare many design skills side by side. They name the gaps more clearly than the projects' own READMEs do. Figures and verdicts below are those authors' statements, not our measurements.
+
+| Gap reported | Where it was reported | DesignRange 1.1 response |
+| --- | --- | --- |
+| Anthropic's frontend-design plan "is not saved between runs" and does not address design systems | [kite.new comparison of 14 design skills](https://kite.new/alternatives/design-skills) | `design-memory.md`: read `DESIGN.md` at Step 0, offer to write it after a direction is accepted, change it only on purpose |
+| Vercel's web-design-guidelines checks code "but never sees the page"; Impeccable's contrast checks need a rendered address; UI UX Pro Max has no rendered check | same page | `audit_render.mjs`: zero-dependency rendered audit at two widths, with computed contrast, overflow, target size, focus and system-consistency counts |
+| In a Haiku test, UI UX Pro Max's accessibility checks went unmeasured because its Python step could not run; one skill's chart rendered as "black blobs" that nobody caught | [agentcraft.dev, 8 skills tested](https://agentcraft.dev/en/blog/claude-design-skills-tested/) | The audit exits with code 3 and the exact sentence "Visual verification not performed" when it cannot run, so the critique cannot pretend; console errors on the page are reported |
+| Design tokens should come first, recorded in a DESIGN.md that later sessions read, or screens drift apart | [The AI design stack, DEV](https://dev.to/stevengonsalvez/the-ai-design-stack-three-skills-and-a-workflow-that-stops-the-slop-5a07) | `tokens.py` exports the chosen tokens to W3C design tokens JSON, a Tailwind v4 `@theme inline` block or SCSS, and checks text against matching surfaces |
+| Motion-only and rules-only skills (Emil Kowalski's set, LottieFiles motion-design, baseline-ui) each cover one layer | kite.new | Already covered by the motion and component references; 1.1 adds `interaction-states.md` for empty, loading, error, disabled and form states and interface copy, which none of the reviewed skills documents per visual direction |
+
+What we deliberately still do not do: ship a large searchable database, generate images, depend on a specific design tool (Figma, Stitch) or download a binary.

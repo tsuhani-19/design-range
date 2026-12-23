@@ -8,7 +8,8 @@ Thirty-three patterns. Choose by the **shape of the content** (narrative, compar
 - Heroes and openings: 1 Split-screen hero · 2 Asymmetric grid · 4 Full-bleed image composition · 5 Typography-led hero · 11 Overlapping composition · 23 Layered visual composition
 - Reading and editorial: 3 Editorial columns · 10 Magazine grid · 21 Multi-column editorial layout · 22 Minimalist single-column layout · 28 Index list layout
 - Storytelling and product: 6 Horizontal scrolling sections · 9 Timeline layout · 13 Sticky storytelling layout · 16 Product showcase · 17 Comparison layout · 19 Vertical storytelling · 20 Bento layout · 25 Interactive product walkthrough · 31 Gallery grid · 32 Pricing and plans layout
-- Applications and tools: 7 Sidebar dashboard · 8 Data-dense table layout · 14 Terminal interface · 15 Command-center dashboard · 18 Documentation layout · 24 Dashboard with contextual side panel · 26 Master-detail layout · 27 Board layout · 29 Split-pane editor · 30 Stepped flow (wizard) · 33 Canvas workspace
+- Applications and tools: 7 Sidebar dashboard · 8 Data-dense table layout · 14 Terminal interface · 15 Command-center dashboard · 18 Documentation layout · 24 Dashboard with contextual side panel · 26 Master-detail layout · 27 Board layout · 29 Split-pane editor · 30 Stepped flow (wizard) · 33 Canvas workspace · 36 Onboarding checklist · 37 Settings layout · 38 Conversational interface · 39 Spreadsheet grid editor
+- Commerce: 34 Product listing grid · 35 Product detail page
 - Navigation: 12 Floating navigation
 
 ## Quick chooser
@@ -26,6 +27,12 @@ Thirty-three patterns. Choose by the **shape of the content** (narrative, compar
 | Browse then inspect | 26 Master-detail | 24 Contextual side panel |
 | Build or edit something | 29 Split-pane editor | 33 Canvas workspace |
 | Reference material | 18 Documentation | 14 Terminal interface |
+| Products to browse and buy | 34 Product listing grid | 31 Gallery grid, 28 Index list |
+| One product to decide on | 35 Product detail page | 16 Product showcase, 17 Comparison |
+| New user setup | 36 Onboarding checklist | 30 Stepped flow |
+| Preferences and account | 37 Settings layout | 26 Master-detail |
+| Back-and-forth with a person or an assistant | 38 Conversational interface | 29 Split-pane editor |
+| Editing many records at once | 39 Spreadsheet grid editor | 8 Data-dense table, 26 Master-detail |
 
 ---
 
@@ -292,3 +299,51 @@ Thirty-three patterns. Choose by the **shape of the content** (narrative, compar
 - **Hierarchy:** the canvas dominates; toolbars float at edges; properties panel contextual.
 - **Responsive:** limited on mobile; prioritise view and simple edits; ensure pinch-zoom and pan.
 - **Structure:** `div.workspace (position: relative) > canvas/svg + div.toolbar (fixed edges) + aside.inspector`; keyboard shortcuts and accessible alternatives for core actions.
+
+## 34. Product listing grid
+
+- **Use when:** a shop or catalogue where people browse many products, compare prices and filter.
+- **Avoid when:** there are fewer than about eight products (use a product showcase or a simple list), or buyers search by specification rather than by look (use an index list or table).
+- **Hierarchy:** product image first, then name and price at equal weight, then one signal (rating, "new", stock); filters and sort above or beside the grid; result count visible.
+- **Responsive:** `repeat(auto-fill, minmax(200px, 1fr))` with a fixed image `aspect-ratio`; two columns on phones; filters move into a sheet behind a "Filter (3)" button that shows the active count.
+- **Structure:** `main > header (h1, count, sort select) + aside.filters (fieldsets) + ul.products > li > article (a > img, h2, price, badge) + nav.pagination`. The whole card is one link; "add to bag" buttons are separate and keyboard reachable. Prices use `<data value>` and the locale's currency format.
+
+## 35. Product detail page
+
+- **Use when:** one product must be understood and bought: images, options, price, delivery, trust.
+- **Avoid when:** the product is configured in many dependent steps (use a stepped flow) or is a service without visual variants.
+- **Hierarchy:** gallery and the buy box share the first screen; within the buy box, name, price, the required option (size, colour) and the add action come before description and specs; delivery and returns sit next to the button, not at the bottom.
+- **Responsive:** gallery becomes a swipeable strip with dots and a visible count ("2 / 6"); the buy box follows directly; a sticky add-to-bag bar appears after the main button scrolls away.
+- **Structure:** `main > div.pdp (section.gallery (figure list, thumbnails as buttons), section.buy (h1, price, form (fieldset per option, quantity, submit), p.delivery)) + section.details (h2, dl.specs) + section.reviews`. Option buttons use radio inputs styled as swatches so they are keyboard and screen-reader accessible; out-of-stock options stay visible but disabled with a reason.
+
+## 36. Onboarding checklist
+
+- **Use when:** a new account needs several independent setup tasks (invite team, connect data, set preferences) that can be done in any order and over several sessions.
+- **Avoid when:** steps depend on each other (use a stepped flow) or there are only one or two tasks (use an empty state with one action).
+- **Hierarchy:** progress ("2 of 5 done") and the next recommended task dominate; completed tasks collapse; each task states its benefit in one line and has one action.
+- **Responsive:** a full-width list on mobile; on desktop a side card beside the empty product, or a dedicated home section that disappears when complete or dismissed.
+- **Structure:** `section[aria-labelledby] > header (h2, progress element with text) + ol.tasks > li (status icon with text, h3, p, a or button)`; dismissible with a way back (Help menu). Completion is saved on the server, not in local state.
+
+## 37. Settings layout
+
+- **Use when:** many preferences grouped into categories: account, notifications, billing, team, security, integrations.
+- **Avoid when:** there are fewer than about six settings (one simple page is enough).
+- **Hierarchy:** category navigation; within a category, groups with headings and one-line explanations; dangerous actions isolated at the bottom of their group with a clear label.
+- **Responsive:** side navigation becomes a list page that drills into each category on mobile, with a back link; forms are one column at every width.
+- **Structure:** `div.settings > nav[aria-label=Settings] (ul of links, aria-current) + main > section (h2) > form > fieldset (legend, p.help, fields) + footer (save button, saved state)`. Decide between autosave (toggles, show "Saved") and explicit save (text fields, show unsaved changes); never mix both inside one form.
+
+## 38. Conversational interface
+
+- **Use when:** messaging, support chat, or an assistant that answers in turns.
+- **Avoid when:** the task is better served by a form or a direct manipulation UI; a chat box is not a default for every AI feature.
+- **Hierarchy:** the latest exchange and the composer dominate; earlier messages scroll; the assistant's or other person's identity, state (typing, thinking, error) and time are secondary.
+- **Responsive:** the composer stays fixed at the bottom above the on-screen keyboard (`env(safe-area-inset-bottom)`, `dvh` units); message width capped at about 70ch on desktop.
+- **Structure:** `main > header (participant, status) + ol.log[role=log][aria-live=polite] > li.message (author, time, content, actions) + form.composer (label, textarea with auto-grow, send button)`. Long answers render headings, lists and code blocks; streaming text does not move focus; failed sends keep the text and offer retry.
+
+## 39. Spreadsheet grid editor
+
+- **Use when:** people edit many records in place: bulk pricing, inventory, translations, data cleaning, budgets.
+- **Avoid when:** records are edited one at a time with many fields (use master-detail) or users are occasional (use forms).
+- **Hierarchy:** the grid dominates; the active cell and its column header are highlighted; a formula or value bar shows the full value of the active cell; changed and invalid cells are marked.
+- **Responsive:** desktop and tablet first; on phones fall back to a list of records with a detail editor rather than a tiny grid.
+- **Structure:** `div.editor > div.toolbar (undo, filters, bulk actions, save state) + div.valuebar + table[role=grid] (thead sticky, first column sticky, td[aria-selected], inputs only in the active cell)`. Full keyboard model: arrows move, Enter edits, Escape cancels, Tab moves right, Ctrl/Cmd+Z undoes; paste of ranges from other spreadsheets is supported; validation errors are listed and jumpable.

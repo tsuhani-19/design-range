@@ -9,7 +9,7 @@
     {
       "name": "design-range",
       "source": "./",
-      "description": "Design intelligence skill: decision engine, 20 visual directions, 33 layouts, typography, colour, motion, critique.",
+      "description": "Design intelligence skill: decision engine, 26 visual directions, 39 layouts, rendered audit, typography, colour, motion, critique.",
       "category": "design",
       "tags": ["design", "frontend", "ui"]
     }

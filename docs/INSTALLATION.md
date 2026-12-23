@@ -10,7 +10,7 @@ DesignRange is a single [Agent Skill](https://agentskills.io) (`skills/design-ra
 
 Every command below uses the GitHub path `tsuhani-19/design-range`. Until the repository is published there, use a local path instead; each section shows how.
 
-Requirements: Claude Code for routes 1 and 3; Node.js 18 or newer for route 2. The helper scripts in `scripts/` need Python 3.9+ (standard library only), `screenshot.sh` needs Chrome or Chromium, and `check_render.py` needs `pip install playwright` plus a Chromium or Chrome. The skill still works without them; Claude then reviews code only and says so.
+Requirements: Claude Code for routes 1 and 3; Node.js 18 or newer for route 2. The helper scripts in `scripts/` need Python 3.9+ (standard library only). `audit_render.mjs` needs Node 22+ and Chrome or Chromium (no npm packages); `screenshot.sh` needs Chrome or Chromium; `check_render.py` is an alternative rendered check for machines with `pip install playwright`. The skill still works without them; Claude then reviews code only and says so.
 
 ---
 
@@ -182,6 +182,7 @@ rm -rf .claude/skills/design-range        # project
    ```bash
    python3 ~/.claude/skills/design-range/scripts/contrast.py "#1a1a1a" "#ffffff"
    python3 ~/.claude/skills/design-range/scripts/scan_design.py src/
+   node ~/.claude/skills/design-range/scripts/audit_render.mjs http://localhost:3000 --shots /tmp/shots
    python3 ~/.claude/skills/design-range/scripts/check_render.py index.html
    ```
 
@@ -191,6 +192,7 @@ rm -rf .claude/skills/design-range        # project
 | --- | --- |
 | Skill not listed | `/reload-plugins`, or a new session. Check the folder is named exactly `design-range` and contains `SKILL.md`. |
 | Two DesignRange entries | You installed through two routes. Remove one (see the uninstall steps above). |
+| `audit_render.mjs` exits with code 3 | No Chrome found, or Node is older than 22 (no built-in WebSocket). Set `CHROME_PATH`, or upgrade Node. The skill then reports code-only review. |
 | `screenshot.sh` exits with code 3 | Chrome or Chromium was not found. Set `CHROME_PATH=/path/to/chrome`. The skill falls back to code-only review and reports that. |
 | `screenshot.sh` blank in a container | Fonts may load through a proxy slowly. Raise the wait: `DR_WAIT_MS=4000`. |
 | Plugin marketplace add fails | Check the repository is public and the path is `owner/repo`. For a private fork, use a local clone path. |

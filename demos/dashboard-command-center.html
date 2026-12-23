@@ -85,10 +85,13 @@ tr.row--fault .spark { stroke: var(--fault); } tr.row--warn .spark { stroke: var
   .alerts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   nav.side { display: flex; overflow-x: auto; padding: 0; } nav.side a { border-left: 0; border-top: 2px solid transparent; }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) { .panel__head a.label { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; } }
 </style>
 </head>
 <body>
 <div class="console">
+  <h1 class="sr-only">Fleet production console, eu-west</h1>
   <header class="top"><span class="logo">Fleet</span><span class="label">Production · eu-west</span><span class="clock">14:31:07 UTC</span><button class="btn" type="button">Acknowledge all</button></header>
   <nav class="side" aria-label="Sections">
     <a href="#" aria-current="page">Overview</a><a href="#">Services <span class="count">41</span></a><a href="#">Deploys <span class="count">12</span></a><a href="#">Incidents <span class="count">1</span></a><a href="#">Runbooks</a><a href="#">Settings</a>

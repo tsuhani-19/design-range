@@ -28,7 +28,8 @@ Add a section to `framework-adaptation.md`. Check the API against the library's 
 ## Demos and examples
 
 - Demos are single HTML files with inline CSS, a Design Brief in a leading HTML comment, `lang`, a viewport tag, `prefers-reduced-motion` handling and alt text. Products and people must be fictional and labelled as such.
-- Take screenshots with `skills/design-range/scripts/screenshot.sh demos/your-demo.html` and look at them at both widths before opening a pull request.
+- Run `node skills/design-range/scripts/audit_render.mjs demos/your-demo.html --shots /tmp/shots` (add `--scheme both` if the page has a dark mode). It must report no findings: `DR_FULL=1 ./tests/run_all.sh` enforces this for every demo. Then look at the screenshots at both widths; the audit measures, it does not judge taste.
+- Add a 960×600 JPEG to `docs/screenshots/` with the demo's file name, link the demo from `demos/index.html`, and show it in the README gallery. The validator checks all three.
 
 ## Honesty rules
 

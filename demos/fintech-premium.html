@@ -62,12 +62,15 @@ footer { padding: 40px 24px; text-align: center; font-size: 13px; color: var(--t
 @media (prefers-reduced-motion: no-preference) { .balance__amount { animation: fade .6s cubic-bezier(.2,.7,.2,1) both; } }
 @keyframes fade { from { opacity: 0; } }
 @media (max-width: 760px) { header.top nav { display: none; } .goals .in { grid-template-columns: 1fr; gap: 36px; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) { header.top a.mark, .balance .actions a.link-cta { display: inline-flex; align-items: center; min-height: 44px; } }
 </style>
 </head>
 <body>
 <header class="top"><a class="mark" href="#">Harbor<span>Private</span></a>
   <nav aria-label="Primary"><a href="#" aria-current="page">Overview</a><a href="#">Wealth</a><a href="#">Concierge</a><a href="#">Settings</a></nav></header>
 <main>
+  <h1 class="sr-only">Harbor Private account overview</h1>
   <section class="balance" aria-labelledby="bal">
     <p class="eyebrow" id="bal">Private current account</p>
     <p class="balance__amount"><sup>£</sup>184,260</p>

@@ -52,6 +52,7 @@ article p, article li { font: 400 18px/1.65 var(--serif); }
 article code:not(pre code) { font: 500 .78em/1 var(--mono); background: var(--surface-alt); padding: 2px 5px; border-radius: 4px; }
 .code { position: relative; margin: 20px 0; }
 .code pre { margin: 0; background: var(--surface-alt); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; overflow-x: auto; font: 400 14px/1.65 var(--mono); }
+.code pre code { font: inherit; }
 .code .copy { position: absolute; top: 30px; right: 8px; font: 500 12px/1 var(--sans); background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; cursor: pointer; color: var(--text); }
 .code figcaption { font: 500 13px/1 var(--mono); color: var(--text-muted); margin-bottom: 6px; }
 .note { border-left: 3px solid var(--text); padding: 4px 0 4px 16px; margin: 24px 0; }
@@ -71,6 +72,7 @@ aside.toc a { color: var(--text-muted); text-decoration: none; } aside.toc a:hov
   nav.side { order: 1; } aside.toc { position: static; order: -1; border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; }
   header.top nav, .search kbd { display: none; }
 }
+@media (max-width: 600px) { header.top a.logo { display: inline-flex; align-items: center; min-height: 44px; } }
 </style>
 </head>
 <body>

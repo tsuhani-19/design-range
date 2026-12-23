@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oakleaf — Mid-century Modern shop (DesignRange demo)</title>
+<!--
+Design Brief
+- Direction: Mid-century Modern: the shop sells restored pieces from the period, so the catalogue look is earned. (Rejected: Scandinavian, too close to big-box furniture sites.)
+- Layout: split-screen hero with one featured piece (pattern 1), then product listing grid on colour tiles (pattern 34)
+- Type: Jost 600 caps for display and labels, Jost 400 body, tabular figures for prices
+- Tokens: surface #f5ecd9, alt #fbf6ea, tile #e6d3ac, text #2b2118, muted #5c4b3b, accent #b3471a, teal #1f6f6b, mustard #d9a21b
+- Background: warm paper; one mustard arc behind the hero; flat colour tiles
+- Shape: radius 4px on controls; starburst badge for "New"
+- Motion: tiles lift 3px on hover; starburst turns 15deg; none under reduced motion
+- Responsive: hero stacks; grid two columns on phones; filters scroll horizontally
+- Deliberate exceptions: product images are simple drawings (no photography in a demo)
+Fictional shop and products. Prices are illustrative.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #f5ecd9; --surface-alt: #fbf6ea; --tile: #e6d3ac; --tile-2: #d9e3dc; --tile-3: #efd9c6;
+  --text: #2b2118; --text-muted: #5c4b3b; --accent: #b3471a; --teal: #1f6f6b; --mustard: #d9a21b; --olive: #6b7a2e;
+  --font: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 17px/1.55 var(--font); }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
+.caps { font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+
+header.top { border-bottom: 1px solid var(--text); }
+header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 64px; flex-wrap: wrap; }
+.logo { font: 600 22px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.logo span { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); margin-right: 10px; }
+nav.main { display: flex; gap: 22px; margin-left: auto; }
+nav.main a, .bag { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+nav.main a:hover, .bag:hover { color: var(--accent); }
+.bag { font-weight: 500; }
+
+.hero { position: relative; overflow: clip; border-bottom: 1px solid var(--text); }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding-block: 64px 72px; }
+.kicker { color: var(--teal); margin: 0 0 18px; }
+.hero h1 { font: 600 clamp(40px, 5.6vw, 78px)/1.02 var(--font); margin: 0 0 22px; max-width: 13ch; letter-spacing: .005em; }
+.hero p.lede { max-width: 44ch; color: var(--text-muted); margin: 0 0 30px; font-size: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: var(--accent); color: var(--surface); border-radius: 4px; text-decoration: none; font: 600 15px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; }
+.btn:hover { background: #943913; }
+.link { color: var(--text); font-weight: 500; text-underline-offset: 5px; display: inline-flex; align-items: center; min-height: 44px; }
+.feature { position: relative; z-index: 1; }
+.feature::before { content: ""; position: absolute; z-index: -1; right: -64px; top: -64px; width: 280px; aspect-ratio: 1; border-radius: 50%; border: 44px solid var(--mustard); }
+.feature figure { margin: 0; background: var(--surface-alt); border: 1px solid var(--text); border-radius: 4px; aspect-ratio: 5 / 4; display: grid; place-items: center; }
+.feature svg { width: 76%; height: auto; }
+.feature figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; font-size: 15px; }
+.feature figcaption strong { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.starburst { position: absolute; top: -26px; left: -22px; width: 96px; aspect-ratio: 1; display: grid; place-items: center; text-align: center; background: var(--accent); color: var(--surface); clip-path: polygon(50% 0, 59% 20%, 79% 9%, 76% 31%, 98% 35%, 82% 50%, 98% 65%, 76% 69%, 79% 91%, 59% 80%, 50% 100%, 41% 80%, 21% 91%, 24% 69%, 2% 65%, 18% 50%, 2% 35%, 24% 31%, 21% 9%, 41% 20%); font: 600 12px/1.15 var(--font); letter-spacing: .08em; text-transform: uppercase; }
+
+.shop { padding-block: 56px 72px; }
+.shop-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 24px; }
+.shop-head h2 { font: 600 32px/1.1 var(--font); margin: 0; text-transform: uppercase; letter-spacing: .06em; }
+.shop-head p { margin: 6px 0 0; color: var(--text-muted); }
+.filters { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 28px; }
+.filters button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--text); border-radius: 4px; background: transparent; color: var(--text); font: 500 14px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.sort { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.sort select { min-height: 44px; font: inherit; border: 1px solid var(--text); border-radius: 4px; background: var(--surface-alt); color: var(--text); padding: 0 12px; }
+
+.products { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 36px 24px; }
+.product a { color: inherit; text-decoration: none; display: block; }
+.product figure { margin: 0; aspect-ratio: 4 / 5; border-radius: 4px; display: grid; place-items: center; background: var(--tile); transition: translate .25s ease-out; }
+.product:nth-child(3n + 2) figure { background: var(--tile-2); }
+.product:nth-child(3n) figure { background: var(--tile-3); }
+.product a:hover figure { translate: 0 -3px; }
+.product svg { width: 70%; height: auto; }
+.product h3 { font: 500 15px/1.3 var(--font); letter-spacing: .07em; text-transform: uppercase; margin: 14px 0 4px; }
+.product .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.price { font: 600 17px/1 var(--font); font-variant-numeric: tabular-nums; margin: 0; }
+.stock { font-size: 14px; color: var(--text-muted); margin: 4px 0 0; }
+.stock.low { color: var(--accent); font-weight: 500; }
+
+.promise { border-top: 1px solid var(--text); }
+.promise .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding-block: 40px; }
+.promise h3 { margin: 0 0 6px; font: 600 15px/1.3 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--teal); }
+.promise p { margin: 0; color: var(--text-muted); font-size: 16px; }
+footer { background: var(--text); color: var(--surface); }
+footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 15px; }
+footer a { color: var(--surface); display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: 1fr; padding-block: 40px 56px; }
+  .feature::before { right: -40px; top: -40px; width: 200px; border-width: 32px; }
+  nav.main { display: none; }
+  .bag { margin-left: auto; }
+  .promise .wrap { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (max-width: 480px) {
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+  .product h3 { font-size: 13px; }
+  .starburst { width: 80px; left: -8px; }
+}
+@media (prefers-reduced-motion: reduce) { .product figure { transition: none; } .product a:hover figure { translate: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><span aria-hidden="true"></span>Oakleaf</a>
+    <nav class="main" aria-label="Main">
+      <a href="#shop">Furniture</a><a href="#shop">Lighting</a><a href="#shop">Objects</a><a href="#promise">Restoration</a>
+    </nav>
+    <a class="bag" href="#">Bag (0)</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <p class="kicker caps">Restored in Leeds · since 2011</p>
+        <h1 id="hero-title">Furniture with a second life.</h1>
+        <p class="lede">Teak, walnut and rosewood pieces from 1950 to 1975, taken apart, repaired by hand and finished with oil, not lacquer.</p>
+        <div class="actions">
+          <a class="btn" href="#shop">Shop the collection</a>
+          <a class="link" href="#promise">How we restore</a>
+        </div>
+      </div>
+      <div class="feature">
+        <figure>
+          <svg viewBox="0 0 320 220" role="img" aria-label="Drawing of a low teak sideboard with sliding doors and tapered legs">
+            <rect x="20" y="60" width="280" height="96" rx="4" fill="#8a5a33"/>
+            <rect x="30" y="70" width="128" height="76" fill="#a06a3d"/><rect x="162" y="70" width="128" height="76" fill="#b17748"/>
+            <rect x="142" y="102" width="8" height="18" rx="2" fill="#2b2118"/><rect x="170" y="102" width="8" height="18" rx="2" fill="#2b2118"/>
+            <path d="M44 156 L36 206 M276 156 L284 206 M110 156 L104 200 M210 156 L216 200" stroke="#2b2118" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="236" cy="40" r="16" fill="#1f6f6b"/><rect x="232" y="44" width="8" height="16" fill="#1f6f6b"/>
+            <path d="M70 60 q10 -34 22 0" fill="#d9a21b"/>
+          </svg>
+        </figure>
+        <figcaption><strong>Model 4 sideboard, teak</strong><span>£1,180</span></figcaption>
+        <div class="starburst" aria-hidden="true">Just<br>in</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop wrap" id="shop" aria-labelledby="shop-title">
+    <div class="shop-head">
+      <div>
+        <h2 id="shop-title">The collection</h2>
+        <p>8 of 64 pieces shown · each one is the only one</p>
+      </div>
+      <label class="sort">Sort <select><option>Newest first</option><option>Price, low to high</option><option>Price, high to low</option></select></label>
+    </div>
+    <div class="filters" role="group" aria-label="Filter by category">
+      <button type="button" aria-pressed="true">All</button>
+      <button type="button" aria-pressed="false">Seating</button>
+      <button type="button" aria-pressed="false">Storage</button>
+      <button type="button" aria-pressed="false">Tables</button>
+      <button type="button" aria-pressed="false">Lighting</button>
+      <button type="button" aria-pressed="false">Objects</button>
+    </div>
+    <ul class="products">
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a lounge chair with a curved shell and four splayed legs"><path d="M30 60 q50 -40 100 0 l-6 70 h-88z" fill="#1f6f6b"/><rect x="34" y="118" width="92" height="20" rx="8" fill="#16524f"/><path d="M44 138 l-12 50 M116 138 l12 50 M66 138 l-4 44 M94 138 l4 44" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/></svg></figure><h3>Shell lounge chair</h3></a><div class="row"><p class="price">£420</p></div><p class="stock">In stock · reupholstered</p></li>
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a tripod floor lamp with a cone shade"><path d="M50 40 h60 l-14 40 h-32z" fill="#d9a21b"/><path d="M80 80 v84 M80 164 l-26 26 M80 164 l26 26 M80 164 v28" stroke="#2b2118" stroke-width="5" stroke-linecap="round"/></svg></figure><h3>Tripod floor lamp</h3></a><div class="row"><p class="price">£260</p></div><p class="stock low">Last one</p></li>
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a kidney-shaped desk with two drawers"><path d="M16 92 q64 -36 128 0 q6 14 -10 18 h-108 q-16 -4 -10 -18z" fill="#8a5a33"/><rect x="94" y="110" width="40" height="34" fill="#a06a3d"/><path d="M28 110 l-6 74 M134 144 l6 40 M100 144 l-4 40" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/></svg></figure><h3>Kidney desk, teak</h3></a><div class="row"><p class="price">£640</p></div><p class="stock">In stock · restored</p></li>
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a round wall clock with ball markers"><circle cx="80" cy="96" r="26" fill="#b3471a"/><g fill="#2b2118"><circle cx="80" cy="30" r="8"/><circle cx="80" cy="162" r="8"/><circle cx="14" cy="96" r="8"/><circle cx="146" cy="96" r="8"/><circle cx="33" cy="49" r="6"/><circle cx="127" cy="49" r="6"/><circle cx="33" cy="143" r="6"/><circle cx="127" cy="143" r="6"/></g><path d="M80 96 v-18 M80 96 h14" stroke="#f5ecd9" stroke-width="4" stroke-linecap="round"/></svg></figure><h3>Atomic wall clock</h3></a><div class="row"><p class="price">£185</p></div><p class="stock">In stock</p></li>
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a low coffee table with a boomerang-shaped top"><path d="M12 100 q40 -40 68 -6 q28 -34 68 6 q-6 12 -20 8 q-26 -16 -48 6 q-22 -22 -48 -6 q-14 4 -20 -8z" fill="#6b7a2e"/><path d="M30 108 l-6 54 M130 108 l6 54 M80 114 v52" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/></svg></figure><h3>Boomerang table</h3></a><div class="row"><p class="price">£350</p></div><p class="stock">In stock</p></li>
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a tall ceramic vase with stripes"><path d="M62 30 h36 q-4 20 8 50 q14 40 -6 92 h-40 q-20 -52 -6 -92 q12 -30 8 -50z" fill="#f5ecd9" stroke="#2b2118" stroke-width="3"/><path d="M50 110 h60 M48 126 h64 M52 142 h56" stroke="#b3471a" stroke-width="6"/></svg></figure><h3>Striped studio vase</h3></a><div class="row"><p class="price">£95</p></div><p class="stock">3 in stock</p></li>
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a dining chair with a spindle back"><rect x="40" y="110" width="80" height="14" rx="4" fill="#8a5a33"/><path d="M48 40 h64 v10 h-64z" fill="#8a5a33"/><path d="M56 50 v60 M72 50 v60 M88 50 v60 M104 50 v60" stroke="#a06a3d" stroke-width="5"/><path d="M48 124 l-6 62 M112 124 l6 62" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/></svg></figure><h3>Spindle dining chair</h3></a><div class="row"><p class="price">£140</p></div><p class="stock">Set of 4 available</p></li>
+      <li class="product"><a href="#"><figure><svg viewBox="0 0 160 200" role="img" aria-label="Drawing of a wall shelf unit with three shelves and a cabinet"><path d="M30 30 v150 M130 30 v150" stroke="#2b2118" stroke-width="4"/><rect x="30" y="50" width="100" height="8" fill="#8a5a33"/><rect x="30" y="90" width="100" height="8" fill="#8a5a33"/><rect x="30" y="130" width="100" height="36" fill="#a06a3d"/><rect x="44" y="70" width="12" height="20" fill="#1f6f6b"/><circle cx="104" cy="80" r="10" fill="#d9a21b"/></svg></figure><h3>Ladder shelving unit</h3></a><div class="row"><p class="price">£560</p></div><p class="stock">In stock · restored</p></li>
+    </ul>
+  </section>
+
+  <section class="promise" id="promise" aria-labelledby="promise-title">
+    <h2 id="promise-title" class="wrap caps" style="margin-block:28px 0;color:var(--text-muted)">The Oakleaf promise</h2>
+    <div class="wrap">
+      <div><h3>Restored, not refreshed</h3><p>Every joint checked and reglued. Veneer repaired with matching timber, never filler.</p></div>
+      <div><h3>Delivered by two people</h3><p>Free across Yorkshire. Elsewhere in the UK from £45, placed in the room you choose.</p></div>
+      <div><h3>30 days to decide</h3><p>If it doesn't suit the room, we collect it and refund you in full.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Oakleaf is a fictional shop made for a DesignRange demo.</span><a href="index.html">All demos</a></div></footer>
+</body>
+</html>

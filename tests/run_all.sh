@@ -11,7 +11,7 @@ step "Repository validator"
 python3 tests/validation/validate_repo.py || status=1
 
 step "Script unit tests"
-python3 -m unittest discover -s tests/validation -p 'test_*.py' || status=1
+python3 -m unittest discover -s tests/validation -p "test_*.py" || status=1
 
 step "Claude Code plugin manifest"
 if command -v claude >/dev/null 2>&1; then

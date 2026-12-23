@@ -8,7 +8,62 @@ Run the automated checks yourself with:
 ./tests/run_all.sh
 ```
 
-## 1. Automated checks
+## Version 1.2.0 (23 December 2026)
+
+Before building 1.2, version 1.1 was re-tested from a clean copy of its commit: 1,088 validator checks, 31 tests and `claude plugin validate --strict` all passed.
+
+| Check | Result |
+| --- | --- |
+| `DR_FULL=1 ./tests/run_all.sh` | Passed. 1,392 validator checks; 38 unit tests (8 minutes, mostly rendering); `claude plugin validate --strict` passed |
+| Rendered audit on all 18 demo pages | 0 errors and 0 warnings at 1440px and 390px. The admin console was checked in light and dark mode. A test enforces this |
+| Rendered audit against ground truth | The defects fixture fires every rule, including the new reduced-motion rule. A new dark-only fixture passes in light mode and fails in dark mode, as it should |
+| `tokens.py --format check` on all 26 style files and every demo | All pass |
+| Scanner on every demo | No accessibility signals. At most two unjustified reflex signals per demo. The Y2K demo declares its gradients and radii with `dr-allow`, and they are reported as justified |
+| Plugin validate, install, details, project scope, uninstall (throwaway home) | Passed. `claude plugin details` reports 1.2.0, about 150 tokens always on and about 4.6k when invoked |
+| skills CLI list, project install, global install, remove | Passed. The installed copy has all 26 styles and 5 scripts, and the audit runs from it |
+
+**What testing found and fixed in 1.2**
+
+- **The dark-mode audit found a real problem on its first run.** In the admin demo's dark theme, the red "Breached" label measured 4.01:1 on the selected-row colour. The dark danger and accent colours were changed, and both now measure above 5:1.
+- **The audit caught layout bugs in new demos:**
+  - The risograph shop scrolled sideways at 390px.
+  - The memphis demo's price link was 4.35:1.
+  - The admin demo's checkboxes and a hidden sort button were too small to tap on phones.
+  - Several footer links were under 24px tall.
+- **Screenshot review caught what the audit cannot:**
+  - A mustard arc in the mid-century hero ran into the header and behind the kicker text.
+  - The festival's orange disc sat behind body text.
+  - The risograph shop's blobs sat behind the paragraph on mobile.
+  - A mono note in the risograph shop rendered at body size.
+  - The memphis triangle had lost its outline.
+  - The admin table truncated IDs.
+- **The scanner was too blunt for the new directions.** It flagged hard offset shadows (a Memphis and Neo-brutalist technique), inset hairlines, tiled dot patterns, mask fades and Roboto used only as a system fallback. Each now has its own rule and a unit test. The generic fixtures still trigger every expected signal. Deliberate exceptions can be declared with `dr-allow`, but accessibility signals can never be allowed.
+- **Stale counts.** The plugin and marketplace descriptions still said "20 visual directions, 33 layouts". The validator now checks that the counts stated in `SKILL.md` match the files.
+- **The README gallery was missing the quiet portfolio demo.** The validator now checks that every demo is linked, has a screenshot, and is shown in the README.
+
+**Known limitation found in 1.2:** the contrast check only measures text against its ancestors' backgrounds. Text that overlaps a sibling shape (for example a decorative disc positioned behind it) is measured against the page colour. Screenshot review covers this for now; it is on the roadmap.
+
+## Version 1.1.0 (15 December 2026)
+
+| Check | Result |
+| --- | --- |
+| `DR_FULL=1 ./tests/run_all.sh` | Passed. 1,088 validator checks; 31 unit tests (5 minutes, mostly rendering); `claude plugin validate --strict` passed |
+| Rendered audit against ground truth | `tests/fixtures/render/defects.html` contains one known defect per rule. Every rule fires at the right widths, and overflow and tap targets fire only on mobile. `clean.html` gives 0 findings with `--fail-on warn` |
+| Rendered audit on all 12 demo pages | 0 errors and 0 warnings after fixes (see below). This is enforced by a test when `DR_FULL=1` |
+| `tokens.py --format check` on all 20 style files and 11 demos | All pass. Text tokens are paired with their matching surfaces (`--on-deep` with `--surface-deep`) |
+| Plugin install, details, uninstall (throwaway home) | Passed. `claude plugin details` reports 1.1.0, about 150 tokens always on and about 4.4k when invoked |
+| skills CLI project install and remove | Passed. The installed copy includes the new scripts, and the audit runs from the installed folder |
+
+**What the new rendered audit found in our own demos.** The 1.0 demos had passed source scans and screenshot review, but the audit still found real problems, all now fixed:
+
+- Header and navigation links were 18 to 23px tall on phones in 7 demos. They are now at least 44px tall on small screens.
+- One link in the calm dashboard measured 4.49:1 against its tinted row, just under the 4.5:1 minimum. It now uses a darker blue.
+- Three app screens had no h1. Each now has a visually hidden page title.
+- In the docs demo, code blocks used the browser's default monospace font instead of the chosen font.
+
+**Not tested in 1.1:** the audit on Windows or macOS Chrome builds (it was run on Linux only), and the same items as 1.0 listed below.
+
+## 1. Automated checks (1.0.0)
 
 | Check | Command | Result |
 | --- | --- | --- |

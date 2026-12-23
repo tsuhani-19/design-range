@@ -26,7 +26,26 @@ Use the first that is available:
 
 1. **Browser automation tools** in your environment (e.g. a browser MCP, Claude in Chrome, Playwright MCP): open the page, take screenshots at ~1440px and ~390px wide, scroll through.
 2. **Playwright or Puppeteer** already in the project: a short script that screenshots the route at two widths.
-3. **Headless Chrome/Chromium on the machine:** `scripts/screenshot.sh <url-or-file> [out-dir]` (this skill's helper) captures 1440 and 390 widths. If Playwright is installed, `scripts/check_render.py <url-or-file>` also reports overflow, collapsed grids, small touch targets and fonts that failed to load; run it before you read the screenshots, then look at them anyway.
+3. **Headless Chrome/Chromium on the machine:** `node scripts/audit_render.mjs <url-or-file> --shots <dir>` (this skill's helper, Node 22+) renders at 1440 and 390 widths, saves screenshots and measures what eyes miss. `scripts/screenshot.sh` takes screenshots only, for machines without Node 22. If Playwright is installed, `scripts/check_render.py <url-or-file>` is an alternative that also catches collapsed grids and text spilling out of its box.
+
+### What the rendered audit measures
+
+| Rule | What it checks | Level |
+| --- | --- | --- |
+| contrast | Computed text colour against the effective background, per element. Text over images or gradients is counted but not measured | error below the WCAG minimum by more than 1, else warn |
+| overflow | The page scrolls sideways; names the elements that stick out | error |
+| target-size | Tap targets under 24px on narrow viewports (inline links in text are exempt) | warn |
+| headings | Missing or multiple h1, skipped levels | warn |
+| focus | Focusable elements that look identical when focused | error |
+| alt, name, label | Images without alt, links and buttons with no accessible name, unlabelled fields | error |
+| fonts | Web fonts that failed to load (the fallback is what users see) | warn |
+| scale | More than 12 rendered font sizes, more than 3 families, more than 5 radii | warn |
+| console | JavaScript errors on the page | warn |
+| motion | Animations still running although the audit emulates `prefers-reduced-motion: reduce` | warn |
+
+Every run emulates reduced motion. Add `--scheme both` to repeat each width with `prefers-color-scheme: dark`: dark palettes fail contrast in different places from light ones, and a page that only passed in light mode has not been checked.
+
+Use the numbers in the report: "Rendered audit: 0 errors, lowest contrast 4.7:1, 7 font sizes, 2 families." A clean audit is a floor, not a verdict; still look at the screenshots.
 4. **Dev server + user:** if none of the above exist, ask the user to look, or offer to install a tool, and state that you reviewed code only.
 
 When reviewing a screenshot, look at it as a user would: what do you see first, second, third? Is the primary action obvious? Does anything look broken, cramped or misaligned? Then go through the rubric.

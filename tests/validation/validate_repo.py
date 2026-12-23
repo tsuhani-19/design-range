@@ -42,9 +42,10 @@ REQUIRED_FILES = [
     *[f"{SKILL_REL}/references/{n}.md" for n in [
         "visual-styles", "layout-patterns", "typography-systems", "color-theory", "background-techniques",
         "motion-design", "component-design", "responsive-design", "accessibility", "design-anti-patterns",
-        "design-critique", "exploration-mode", "framework-adaptation", "boldness", "design-memory"]],
-    *[f"{SKILL_REL}/examples/{n}.md" for n in ["landing-pages", "dashboards", "developer-tools", "fintech", "portfolios", "pricing", "bold"]],
+        "design-critique", "exploration-mode", "framework-adaptation", "boldness", "design-memory", "interaction-states"]],
+    *[f"{SKILL_REL}/examples/{n}.md" for n in ["landing-pages", "dashboards", "developer-tools", "fintech", "portfolios", "pricing", "bold", "ecommerce"]],
     f"{SKILL_REL}/scripts/scan_design.py", f"{SKILL_REL}/scripts/contrast.py", f"{SKILL_REL}/scripts/screenshot.sh", f"{SKILL_REL}/scripts/check_render.py",
+    f"{SKILL_REL}/scripts/audit_render.mjs", f"{SKILL_REL}/scripts/tokens.py", "tests/fixtures/render/defects.html", "tests/fixtures/render/clean.html", "tests/fixtures/render/dark-only.html",
     "hooks/hooks.json", "hooks/ui_prompt_reminder.py",
     "docs/COMPETITOR_RESEARCH.md", "docs/DESIGN_PHILOSOPHY.md", "docs/CONTRIBUTING.md", "docs/INSTALLATION.md",
     "docs/TESTING.md", "docs/PUBLISHING.md", "docs/ROADMAP.md",
@@ -235,9 +236,16 @@ def check_links(root, r, scope_dir, group):
 def check_styles(root, r):
     sdir = os.path.join(root, SKILL_REL, "references", "styles")
     files = sorted(f for f in os.listdir(sdir) if f.endswith(".md"))
-    r.check("styles", len(files) >= 20, f"{len(files)} style files (>= 20)")
+    r.check("styles", len(files) >= 26, f"{len(files)} style files (>= 26)")
     index = read(os.path.join(root, SKILL_REL, "references", "visual-styles.md"))
     skill = read(os.path.join(root, SKILL_REL, "SKILL.md"))
+    claimed = re.search(r"The (\d+) style files", skill)
+    r.check("styles", bool(claimed) and int(claimed.group(1)) == len(files),
+            f"SKILL.md style count matches the files ({claimed.group(1) if claimed else '?'} vs {len(files)})")
+    claimed_all = re.search(r"comparison of all (\d+) styles", skill)
+    r.check("styles", bool(claimed_all) and int(claimed_all.group(1)) == len(files), "SKILL.md 'all N styles' matches the files")
+    rows = re.findall(r"^\| \[styles/([a-z0-9-]+)\.md\]", index, re.M)
+    r.check("styles", sorted(rows) == sorted(f[:-3] for f in files), "visual-styles.md file table lists exactly the style files")
     css_blocks = {}
     for f in files:
         text = read(os.path.join(sdir, f))
@@ -273,7 +281,15 @@ def check_layouts(root, r):
         num, body = sections[i], sections[i + 1]
         title = body.splitlines()[0].strip()
         patterns.append((int(num), title, body))
-    r.check("layouts", len(patterns) >= 30, f"{len(patterns)} layout patterns (>= 30)")
+    r.check("layouts", len(patterns) >= 39, f"{len(patterns)} layout patterns (>= 39)")
+    skill = read(os.path.join(root, SKILL_REL, "SKILL.md"))
+    claimed = re.search(r"(\d+) patterns with when/when-not", skill)
+    r.check("layouts", bool(claimed) and int(claimed.group(1)) == len(patterns),
+            f"SKILL.md pattern count matches ({claimed.group(1) if claimed else '?'} vs {len(patterns)})")
+    chooser = text.split("## Quick chooser", 1)[1].split("\n---\n", 1)[0] if "## Quick chooser" in text else ""
+    in_chooser = {int(n) for n in re.findall(r"\b(\d{1,2}) [A-Z]", chooser)}
+    r.check("layouts", {p[0] for p in patterns} - in_chooser <= set(range(1, 34)),
+            f"every pattern added after 33 appears in the quick chooser (missing: {sorted({p[0] for p in patterns if p[0] > 33} - in_chooser) or 'none'})")
     nums = [p[0] for p in patterns]
     r.check("layouts", nums == list(range(1, len(nums) + 1)), "patterns numbered consecutively")
     for num, title, body in patterns:
@@ -440,9 +456,38 @@ class TagChecker(html.parser.HTMLParser):
             self.errors.append(f"stray </{tag}>")
 
 
+def check_scripts(root, r):
+    node = shutil.which("node")
+    sdir = os.path.join(root, SKILL_REL, "scripts")
+    for f in sorted(os.listdir(sdir)):
+        p = os.path.join(sdir, f)
+        if f.endswith((".py", ".sh", ".mjs")):
+            r.check("scripts", os.access(p, os.X_OK), f"{f}: executable bit set")
+            r.check("scripts", read(p).startswith("#!"), f"{f}: has a shebang")
+        if f.endswith(".py"):
+            res = subprocess.run([sys.executable, "-m", "py_compile", p], capture_output=True, text=True)
+            r.check("scripts", res.returncode == 0, f"{f}: compiles ({res.stderr.strip()[:120] or 'ok'})")
+        if f.endswith(".mjs") and node:
+            res = subprocess.run([node, "--check", p], capture_output=True, text=True)
+            r.check("scripts", res.returncode == 0, f"{f}: parses ({res.stderr.strip()[:120] or 'ok'})")
+        if f.endswith((".py", ".mjs", ".sh")):
+            r.check("scripts", f in read(os.path.join(root, SKILL_REL, "SKILL.md")), f"{f}: documented in SKILL.md")
+
+
 def check_demos(root, r):
     node = shutil.which("node")
     ddir = os.path.join(root, "demos")
+    index = read(os.path.join(ddir, "index.html"))
+    readme = read(os.path.join(root, "README.md"))
+    pages = sorted(f for f in os.listdir(ddir) if f.endswith(".html") and f != "index.html")
+    for f in pages:
+        name = f[:-5]
+        r.check("demos", f'href="{f}"' in index, f"{f}: linked from demos/index.html")
+        r.check("demos", os.path.isfile(os.path.join(root, "docs", "screenshots", name + ".jpg")), f"{f}: has docs/screenshots/{name}.jpg")
+        r.check("demos", f"docs/screenshots/{name}.jpg" in readme, f"{f}: screenshot shown in README")
+        text = read(os.path.join(ddir, f))
+        r.check("demos", "Design Brief" in text.split("</head>")[0], f"{f}: states its Design Brief in the head")
+        r.check("demos", re.search(r"fictional", text, re.I) is not None, f"{f}: says the product is fictional")
     for f in sorted(os.listdir(ddir)):
         if not f.endswith(".html"):
             continue
@@ -533,6 +578,7 @@ def main():
     check_markdown(root, r)
     check_css(root, r)
     check_demos(root, r)
+    check_scripts(root, r)
     check_duplication(root, r)
     check_install_docs(root, r)
     ok = r.summary()

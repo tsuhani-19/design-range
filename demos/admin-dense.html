@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Northdesk — Dense Utility support console (DesignRange demo)</title>
+<!--
+Design Brief
+- Direction: Dense Utility: agents work this queue all day; throughput beats atmosphere. (Rejected: Industrial, too dark and dramatic for an all-day office tool.)
+- Layout: data-dense table (pattern 8) with a master-detail side panel (pattern 26); toolbar and filter chips above the table
+- Type: system UI 13px for data, 12px metadata, system mono for ticket IDs and times
+- Tokens: surface #ffffff, alt #f6f8fa, text #1b1f24, muted #57606a, accent #0b5cad, select #ddf4ff, grid #d0d7de; dark set follows prefers-color-scheme
+- Background: plain; zebra rows; one shadow for the detail panel edge only
+- Motion: none beyond 100ms colour changes
+- Responsive: table becomes a list of rows with subject, customer and status on phones; detail panel moves below
+- Deliberate exceptions: none
+Fictional product, customers and tickets.
+-->
+<style>
+:root {
+  --surface: #ffffff; --surface-alt: #f6f8fa; --text: #1b1f24; --text-muted: #57606a; --accent: #0b5cad;
+  --select: #ddf4ff; --grid: #d0d7de; --ok: #1a7f37; --warn: #9a6700; --danger: #cf222e; --chip: #eaeef2;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --surface: #0d1117; --surface-alt: #161b22; --text: #e6edf3; --text-muted: #9198a1; --accent: #58a6ff;
+    --select: #12304f; --grid: #30363d; --ok: #3fb950; --warn: #d29922; --danger: #ff7b72; --chip: #21262d; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 13px/20px var(--font); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--text-muted); }
+
+.app { display: grid; grid-template-columns: 200px minmax(0, 1fr) 360px; grid-template-rows: 44px minmax(0, 1fr); height: 100%; }
+.bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 0 12px; border-bottom: 1px solid var(--grid); background: var(--surface-alt); }
+.bar strong { font-size: 14px; }
+.bar .search { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.bar input { width: 260px; height: 28px; padding: 0 8px; border: 1px solid var(--grid); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+kbd { font: 11px/1 var(--mono); border: 1px solid var(--grid); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; color: var(--text-muted); }
+
+nav.queues { border-right: 1px solid var(--grid); padding: 8px; overflow: auto; }
+nav.queues h2 { font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 8px 8px 4px; }
+nav.queues a { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 6px; color: var(--text); text-decoration: none; }
+nav.queues a:hover { background: var(--surface-alt); }
+nav.queues a[aria-current="page"] { background: var(--select); font-weight: 600; }
+nav.queues a span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px; border-bottom: 1px solid var(--grid); }
+.toolbar h1 { font-size: 14px; margin: 0 8px 0 0; }
+.chip { height: 24px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid var(--grid); border-radius: 12px; background: var(--chip); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--select); border-color: var(--accent); }
+.toolbar .count { margin-left: auto; }
+.btn { height: 28px; padding: 0 10px; border: 1px solid var(--grid); border-radius: 6px; background: var(--surface-alt); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn--primary { color: #0d1117; } }
+
+.grid-wrap { overflow: auto; flex: 1; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+col.w-check { width: 36px; } col.w-id { width: 70px; } col.w-cust { width: 18%; } col.w-status { width: 104px; } col.w-sla { width: 68px; } col.w-agent { width: 64px; } col.w-upd { width: 72px; }
+th { position: sticky; top: 0; z-index: 1; background: var(--surface-alt); text-align: left; font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--accent); }
+td { padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+tbody tr:nth-child(even) td { background: var(--surface-alt); }
+tbody tr[aria-selected="true"] td { background: var(--select); }
+tbody tr:hover td { box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
+
+td a { color: var(--text); text-decoration: none; }
+td a:hover { color: var(--accent); text-decoration: underline; }
+.status { display: inline-flex; align-items: center; gap: 5px; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+.s-open { color: var(--accent); } .s-wait { color: var(--warn); } .s-breach { color: var(--danger); font-weight: 600; } .s-solved { color: var(--ok); }
+.status::before { flex: none; }
+.s-breach::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.check { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12px; }
+
+aside.detail { border-left: 1px solid var(--grid); overflow: auto; padding: 12px 16px; box-shadow: -8px 0 16px -16px rgba(0,0,0,.4); }
+aside.detail h2 { font-size: 16px; line-height: 22px; margin: 4px 0 8px; }
+dl.meta { display: grid; grid-template-columns: 88px 1fr; gap: 2px 8px; margin: 0 0 12px; }
+dl.meta dt { color: var(--text-muted); } dl.meta dd { margin: 0; }
+.msg { border: 1px solid var(--grid); border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; background: var(--surface-alt); }
+.msg header { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 12px; margin-bottom: 2px; }
+.msg p { margin: 0; }
+form.reply label { display: block; font-weight: 600; margin: 12px 0 4px; }
+form.reply textarea { width: 100%; min-height: 88px; padding: 6px 8px; border: 1px solid var(--grid); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; resize: vertical; }
+form.reply .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; align-items: center; }
+form.reply .row span { margin-right: auto; }
+
+@media (max-width: 1100px) { .app { grid-template-columns: 180px minmax(0, 1fr); } aside.detail { display: none; } }
+@media (max-width: 720px) {
+  body { font-size: 15px; line-height: 22px; }
+  .app { display: block; height: auto; }
+  .bar { position: sticky; top: 0; z-index: 2; height: 52px; }
+  .bar input { width: 100%; height: 40px; font-size: 16px; }
+  .bar .search { flex: 1; } .bar kbd, .bar > .muted { display: none; }
+  nav.queues { display: flex; gap: 6px; overflow-x: auto; border: 0; border-bottom: 1px solid var(--grid); padding: 8px 12px; }
+  nav.queues h2 { display: none; }
+  nav.queues a { flex: none; min-height: 40px; align-items: center; gap: 8px; border: 1px solid var(--grid); }
+  .chip { height: 36px; padding: 0 12px; font-size: 14px; border-radius: 18px; }
+  .btn { height: 40px; }
+  .toolbar .count { margin-left: 0; width: 100%; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tbody tr { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; padding: 10px 12px; border-bottom: 1px solid var(--grid); }
+  tbody tr:nth-child(even), tbody tr[aria-selected="true"] { background: var(--surface-alt); }
+  tbody tr[aria-selected="true"] { background: var(--select); }
+  td { padding: 0; border: 0; max-width: none; background: none !important; white-space: normal; }
+  td.c-check { grid-row: 1 / span 2; align-self: center; }
+  td.c-check .check { width: 26px; height: 26px; }
+  td.subj { width: auto; grid-column: 2 / -1; font-weight: 600; }
+  td.c-id, td.c-agent, td.c-upd { display: none; }
+  td.c-cust { grid-column: 2; color: var(--text-muted); }
+  td.c-status { grid-column: 3; grid-row: 2; }
+  td.num { display: none; }
+  aside.detail { display: block; border: 0; border-top: 1px solid var(--grid); box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <strong>Northdesk</strong>
+    <span class="muted">Support · EU team</span>
+    <div class="search">
+      <label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search tickets</label>
+      <input id="q" type="search" placeholder="Search tickets, customers, IDs">
+      <kbd>/</kbd>
+    </div>
+  </header>
+
+  <nav class="queues" aria-label="Queues">
+    <h2>Queues</h2>
+    <a href="#" aria-current="page">Unassigned <span>23</span></a>
+    <a href="#">Mine <span>9</span></a>
+    <a href="#">Breaching SLA <span>4</span></a>
+    <a href="#">Waiting on customer <span>41</span></a>
+    <a href="#">Solved today <span>118</span></a>
+    <h2>Views</h2>
+    <a href="#">Billing <span>12</span></a>
+    <a href="#">Enterprise <span>6</span></a>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <h1>Unassigned</h1>
+      <button class="chip" type="button" aria-pressed="true">Priority: high</button>
+      <button class="chip" type="button" aria-pressed="false">Channel: email</button>
+      <button class="chip" type="button" aria-pressed="false">Language: any</button>
+      <button class="chip" type="button" aria-pressed="false">+ Filter</button>
+      <span class="count muted">1 selected · 23 tickets</span>
+      <button class="btn" type="button">Assign to me</button>
+      <button class="btn btn--primary" type="button">Bulk reply</button>
+    </div>
+    <div class="grid-wrap">
+      <table>
+        <caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Unassigned tickets, 23</caption>
+        <colgroup><col class="w-check"><col class="w-id"><col><col class="w-cust"><col class="w-status"><col class="w-sla"><col class="w-agent"><col class="w-upd"></colgroup>
+        <thead><tr>
+          <th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Select</span></th>
+          <th scope="col">ID</th><th scope="col">Subject</th><th scope="col">Customer</th><th scope="col">Status</th>
+          <th scope="col" aria-sort="ascending"><button type="button">SLA ▲</button></th><th scope="col">Agent</th><th scope="col">Updated</th>
+        </tr></thead>
+        <tbody>
+          <tr aria-selected="true"><td class="c-check"><input class="check" type="checkbox" checked aria-label="Select ticket 48213"></td><td class="c-id mono">#48213</td><td class="subj"><a href="#">Invoice shows VAT twice after plan change</a></td><td class="c-cust">Brightwater Labs</td><td class="c-status"><span class="status s-breach">Breached</span></td><td class="num">−0:42</td><td class="c-agent muted">—</td><td class="c-upd mono muted">09:14</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48207"></td><td class="c-id mono">#48207</td><td class="subj"><a href="#">SSO login loops back to the sign-in page</a></td><td class="c-cust">Kestrel Freight</td><td class="c-status"><span class="status s-breach">Breached</span></td><td class="num">−0:05</td><td class="c-agent muted">—</td><td class="c-upd mono muted">09:31</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48222"></td><td class="c-id mono">#48222</td><td class="subj"><a href="#">Export to CSV drops rows with commas in names</a></td><td class="c-cust">Ovington &amp; Hale</td><td class="c-status"><span class="status s-open">Open</span></td><td class="num">0:18</td><td class="c-agent muted">—</td><td class="c-upd mono muted">09:40</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48219"></td><td class="c-id mono">#48219</td><td class="subj"><a href="#">Can we move our workspace to the EU region?</a></td><td class="c-cust">Marlow Studio</td><td class="c-status"><span class="status s-open">Open</span></td><td class="num">0:51</td><td class="c-agent muted">—</td><td class="c-upd mono muted">09:22</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48198"></td><td class="c-id mono">#48198</td><td class="subj"><a href="#">Webhook retries are firing every second</a></td><td class="c-cust">Pinecrest Health</td><td class="c-status"><span class="status s-open">Open</span></td><td class="num">1:06</td><td class="c-agent muted">—</td><td class="c-upd mono muted">08:57</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48231"></td><td class="c-id mono">#48231</td><td class="subj"><a href="#">Refund for duplicate annual charge</a></td><td class="c-cust">Fernhill Bakery</td><td class="c-status"><span class="status s-wait">Waiting</span></td><td class="num">1:20</td><td class="c-agent muted">—</td><td class="c-upd mono muted">09:44</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48190"></td><td class="c-id mono">#48190</td><td class="subj"><a href="#">Audit log missing entries for 12 December</a></td><td class="c-cust">Calder Insurance</td><td class="c-status"><span class="status s-open">Open</span></td><td class="num">1:47</td><td class="c-agent muted">—</td><td class="c-upd mono muted">08:12</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48236"></td><td class="c-id mono">#48236</td><td class="subj"><a href="#">How do I remove a former employee's seat?</a></td><td class="c-cust">Arden Legal</td><td class="c-status"><span class="status s-open">Open</span></td><td class="num">2:10</td><td class="c-agent muted">—</td><td class="c-upd mono muted">09:51</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48177"></td><td class="c-id mono">#48177</td><td class="subj"><a href="#">API rate limit lower than our contract says</a></td><td class="c-cust">Brightwater Labs</td><td class="c-status"><span class="status s-wait">Waiting</span></td><td class="num">2:35</td><td class="c-agent muted">—</td><td class="c-upd mono muted">07:48</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48240"></td><td class="c-id mono">#48240</td><td class="subj"><a href="#">Dark mode makes chart labels unreadable</a></td><td class="c-cust">Tilly Robotics</td><td class="c-status"><span class="status s-open">Open</span></td><td class="num">3:02</td><td class="c-agent muted">—</td><td class="c-upd mono muted">09:58</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48165"></td><td class="c-id mono">#48165</td><td class="subj"><a href="#">Password reset email never arrives (Outlook)</a></td><td class="c-cust">Holm Accounting</td><td class="c-status"><span class="status s-solved">Solved</span></td><td class="num">—</td><td class="c-agent muted">—</td><td class="c-upd mono muted">07:15</td></tr>
+          <tr><td class="c-check"><input class="check" type="checkbox" aria-label="Select ticket 48244"></td><td class="c-id mono">#48244</td><td class="subj"><a href="#">Feature request: bulk tag edit from search results</a></td><td class="c-cust">Marlow Studio</td><td class="c-status"><span class="status s-open">Open</span></td><td class="num">4:30</td><td class="c-agent muted">—</td><td class="c-upd mono muted">10:02</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <aside class="detail" aria-labelledby="d-title">
+    <p class="mono muted" style="margin:0">#48213 · email · high</p>
+    <h2 id="d-title">Invoice shows VAT twice after plan change</h2>
+    <dl class="meta">
+      <dt>Customer</dt><dd>Brightwater Labs · Enterprise</dd>
+      <dt>Requester</dt><dd>Anika Ross</dd>
+      <dt>SLA</dt><dd><span class="status s-breach">Breached 42 min ago</span></dd>
+      <dt>Invoice</dt><dd class="mono">INV-2026-11-0841</dd>
+    </dl>
+    <article class="msg"><header><span>Anika Ross</span><span class="mono">08:32</span></header><p>We upgraded to Enterprise on 2 Dec and the new invoice charges VAT on the prorated amount and again on the full month. Can you correct it before our finance close on Friday?</p></article>
+    <article class="msg"><header><span>Auto-reply</span><span class="mono">08:32</span></header><p>Thanks, we've received your request. Typical first response: 1 hour.</p></article>
+    <form class="reply">
+      <label for="r">Reply to Anika</label>
+      <textarea id="r">Hi Anika, thanks for flagging this. I can see the double VAT line on INV-2026-11-0841 and I've </textarea>
+      <div class="row"><span class="muted mono">Ctrl+Enter to send</span><button class="btn" type="button">Add note</button><button class="btn btn--primary" type="submit">Send reply</button></div>
+    </form>
+  </aside>
+</div>
+<p style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Northdesk, its customers and tickets are fictional, made for a DesignRange demo. <a href="index.html">All demos</a></p>
+</body>
+</html>

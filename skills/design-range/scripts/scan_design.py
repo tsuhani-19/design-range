@@ -10,10 +10,16 @@ Usage:
   scan_design.py <file-or-dir> [...]           # human-readable report
   scan_design.py src/ --json                   # machine-readable
   scan_design.py src/ --fail-on accessibility  # exit 1 if any signal in that group fires (reflex|consistency|accessibility|correctness|any)
+  scan_design.py src/ --allow gradient,shadow  # treat these reflex signals as justified
 
 Groups: reflex (justify or change), consistency (tokens, spacing, numerals), accessibility (floor),
 correctness (CSS that is probably broken). A clean scan does NOT mean a correct page: layout bugs only show
-up when the page is rendered (see check_render.py and screenshot.sh).
+up when the page is rendered (see audit_render.mjs, check_render.py and screenshot.sh).
+
+Justifying a signal: write `dr-allow: gradient, shadow` in a comment in the file (for example in
+the Design Brief's "Deliberate exceptions" line). A signal counts as justified only when every
+file that contributes to it allows it. Justified signals are reported separately and never trip
+--fail-on. Accessibility and correctness signals cannot be allowed: they are the floor.
 
 Exit codes: 0 = scan completed, 1 = --fail-on group fired, 2 = usage error / nothing scanned.
 """
@@ -37,7 +43,39 @@ def count(pattern, text, flags=re.IGNORECASE):
     return len(re.findall(pattern, text, flags))
 
 
-HARD_STOP_RE = re.compile(r"(\d+(?:\.\d+)?px)\s*,\s*transparent\s+\1|transparent\s+(\d+(?:\.\d+)?)px\s*,|\b0\s+\d+%\s*,\s*[^,]+\s+\d+%\s+100%", re.I)
+# A colour that stops at N px and turns transparent at once (or within a pixel) draws a pattern
+# (dots, lines, grids, split fills), which is a background technique rather than a gradient look.
+HARD_STOP_RE = re.compile(r"\d+(?:\.\d+)?px\s*,\s*transparent\s+\d+(?:\.\d+)?px|transparent\s+(\d+(?:\.\d+)?)px\s*,|\b0\s+\d+%\s*,\s*[^,]+\s+\d+%\s+100%", re.I)
+LEN_RE = re.compile(r"^-?\d*\.?\d+(?:px|rem|em)?$")
+
+
+def soft_shadow_decls(text):
+    """Count box-shadow declarations that contain at least one outer shadow with a blur radius.
+
+    Hard offset shadows (blur 0, as in Neo-brutalist or Memphis buttons) and inset lines are a
+    different technique from the soft elevation reflex, so they are not counted."""
+    n = 0
+    for m in re.finditer(r"box-shadow\s*:\s*([^;}]+)", text, re.I):
+        value = re.sub(r"\([^()]*\)", "()", m.group(1))  # flatten rgba(...) and var(...)
+        for layer in value.split(","):
+            toks = layer.split()
+            if not toks or toks[0] == "none" or "inset" in toks:
+                continue
+            lengths = [t for t in toks if LEN_RE.match(t)]
+            if len(lengths) >= 3 and float(re.sub(r"[a-z]+$", "", lengths[2]) or 0) > 0:
+                n += 1
+                break
+    return n
+
+
+def first_family_uses(name, text):
+    """Occurrences of a font name used as a primary family, not as a fallback after a comma."""
+    n = 0
+    for m in re.finditer(r"[\"'\s(=+:]" + re.escape(name) + r"(?![\w-])", text):
+        before = text[:m.start() + 1].rstrip(" \t\"'")
+        if not before.endswith(","):
+            n += 1
+    return n
 
 
 def gradient_calls(text):
@@ -75,19 +113,21 @@ def raw_hex_in_components(text):
 def scan_text(text):
     s = {}
     # Hard-stop gradients that draw patterns (grid lines, split fills) are a background technique, not a gradient look.
-    gradients = sum(1 for args in gradient_calls(text) if not HARD_STOP_RE.search(args))
+    # Gradients inside mask-image are masks (fading a pattern or an image edge), not a gradient look.
+    unmasked = re.sub(r"(?:-webkit-)?mask(?:-image)?\s*:[^;}]*", "", text, flags=re.I)
+    gradients = sum(1 for args in gradient_calls(unmasked) if not HARD_STOP_RE.search(args))
     s["gradient"] = gradients + count(r"\bbg-gradient-to-[a-z]+\b", text) + count(r"\bbg-(?:linear|radial|conic)-", text)
     s["gradient_text"] = count(r"background-clip\s*:\s*text", text) + count(r"\bbg-clip-text\b", text)
     s["glass"] = count(r"backdrop-filter\s*:", text) + count(r"\bbackdrop-blur(?:-[a-z0-9]+)?\b", text)
     radius_px = [float(v) for v in re.findall(r"border-radius\s*:\s*(\d+(?:\.\d+)?)px", text, re.I)]
     radius_rem = [float(v) * 16 for v in re.findall(r"border-radius\s*:\s*(\d+(?:\.\d+)?)rem", text, re.I)]
     s["large_radius"] = sum(1 for v in radius_px + radius_rem if v >= 16) + count(r"\brounded-(?:2xl|3xl)\b", text)
-    s["shadow"] = count(r"box-shadow\s*:", text) + count(r"\bshadow-(?:sm|md|lg|xl|2xl)\b", text) + count(r"\bshadow\b(?=[\s\"'])", text, 0)
+    s["shadow"] = soft_shadow_decls(text) + count(r"\bshadow-(?:sm|md|lg|xl|2xl)\b", text) + count(r"\bshadow\b(?=[\s\"'])", text, 0)
     s["blur_decoration"] = count(r"filter\s*:\s*blur\(\s*(?:[3-9]\d|\d{3,})px", text) + count(r"\bblur-(?:2xl|3xl)\b", text)
     s["card_class"] = count(r"class(?:Name)?\s*=\s*[\"'{`][^\"'`]*\bcard\b", text)
     fonts = {}
     for f in OVERUSED_FONTS:
-        n = count(r"[\"'\s,(=+]" + re.escape(f) + r"(?![\w-])", text, 0) + count(r"family=" + f.replace(" ", r"\+") + r"\b", text)
+        n = first_family_uses(f, text) + count(r"family=" + f.replace(" ", r"\+") + r"\b", text)
         if n:
             fonts[f] = n
     s["overused_font"] = sum(fonts.values())
@@ -158,6 +198,19 @@ SIGNALS = [
 ]
 
 
+ALLOW_RE = re.compile(r"dr-allow\s*:\s*([a-z_]+(?:\s*,\s*[a-z_]+)*)", re.I)
+GROUP_OF = {k: g for k, g, *_ in SIGNALS}
+GROUP_OF["spacing_variety"] = "consistency"
+
+
+def allowed_in(text):
+    """Signals a file declares as deliberate, via `dr-allow: a, b`. Accessibility and correctness signals are ignored."""
+    out = set()
+    for m in ALLOW_RE.finditer(text):
+        out.update(x.strip().lower() for x in m.group(1).split(","))
+    return {x for x in out if GROUP_OF.get(x) in ("reflex", "consistency")}
+
+
 def iter_files(paths):
     for p in paths:
         if os.path.isfile(p):
@@ -176,6 +229,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--fail-on", choices=["reflex", "consistency", "accessibility", "correctness", "any"],
                     help="exit 1 if a signal in this group fires (for CI)")
+    ap.add_argument("--allow", default="", help="comma-separated reflex/consistency signals to treat as justified")
     a = ap.parse_args(argv)
 
     totals = {k: 0 for k, *_ in SIGNALS}
@@ -183,6 +237,13 @@ def main(argv=None):
     per_file = {}
     fonts = {}
     spacing = set()
+    allow_cli = {x.strip().lower() for x in a.allow.split(",") if x.strip()}
+    bad = sorted(x for x in allow_cli if GROUP_OF.get(x) not in ("reflex", "consistency"))
+    if bad:
+        print(f"--allow accepts reflex and consistency signals only (not: {', '.join(bad)})", file=sys.stderr)
+        return 2
+    file_allows = {}
+    spacing_files = []
     files = list(iter_files(a.paths))
     if not files:
         print("No front-end files found to scan.", file=sys.stderr)
@@ -202,6 +263,9 @@ def main(argv=None):
         for name, n in r["_fonts"].items():
             fonts[name] = fonts.get(name, 0) + n
         spacing.update(r["_spacing_px_values"])
+        if r["_spacing_px_values"]:
+            spacing_files.append(f)
+        file_allows[f] = allowed_in(text) | allow_cli
         hits = {k: r[k] for k in totals if r.get(k)}
         if hits:
             per_file[f] = hits
@@ -216,7 +280,14 @@ def main(argv=None):
         fired.append({"signal": "spacing_variety", "group": "consistency", "count": len(spacing), "threshold": 15,
                       "message": f"{len(spacing)} distinct px spacing values; consolidate into a scale."})
 
-    report = {"files_scanned": len(files), "signals": fired, "totals": totals, "fonts": fonts,
+    def justified(sig):
+        contributors = spacing_files if sig == "spacing_variety" else [f for f, h in per_file.items() if h.get(sig)]
+        return bool(contributors) and all(sig in file_allows.get(f, set()) for f in contributors)
+
+    justified_list = [x for x in fired if justified(x["signal"])]
+    fired = [x for x in fired if not justified(x["signal"])]
+
+    report = {"files_scanned": len(files), "signals": fired, "justified": justified_list, "totals": totals, "fonts": fonts,
               "distinct_spacing_px": sorted(spacing, key=float), "per_file": per_file}
 
     if a.json:
@@ -224,9 +295,11 @@ def main(argv=None):
     else:
         print(f"DesignRange scan: {len(files)} file(s)")
         if not fired:
-            print("No signals above threshold. (Still review the rendered page.)")
+            print("No unjustified signals above threshold. (Still review the rendered page.)")
         for s in fired:
             print(f"  [{s['group']}] {s['signal']}: {s['count']} (threshold {s['threshold']})\n      {s['message']}")
+        for s in justified_list:
+            print(f"  [justified] {s['signal']}: {s['count']} (declared with dr-allow)")
         if fonts:
             print("  fonts seen: " + ", ".join(f"{k}×{v}" for k, v in sorted(fonts.items())))
         print("Signals are prompts to justify or change, not verdicts.")

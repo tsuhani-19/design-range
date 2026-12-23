@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Moth — Risograph print shop (DesignRange demo)</title>
+<!--
+Design Brief
+- Direction: Risograph Print: the shop sells riso prints, so the page should feel like the work. (Rejected: Editorial, too quiet for posters and zines.)
+- Layout: zine-like column with an overprinted title (pattern 11), then gallery grid of covers (pattern 31) with price and edition size in mono
+- Type: Bricolage Grotesque 800 display, IBM Plex Sans body, IBM Plex Mono for prices, editions and dates
+- Tokens: surface #f3efe6, text #232323, muted #545049, links #005f99, inks blue #0078bf, pink #ff48b0, yellow #ffe800
+- Background: paper; grain only inside ink shapes; overprint with multiply
+- Shape: 2px dark-ink borders; one flat ink offset on the main button; no soft shadows
+- Motion: misregistration shifts 2px on hover; nothing loops; none under reduced motion
+- Responsive: two columns of covers on phones, four on desktop
+- Deliberate exceptions: the duplicated headline layer is decorative (CSS content, not read twice)
+Fictional studio and products. Prices are illustrative.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #f3efe6; --text: #232323; --text-muted: #545049; --accent: #005f99;
+  --ink-blue: #0078bf; --ink-pink: #ff48b0; --ink-yellow: #ffe800;
+  --display: "Bricolage Grotesque", "Arial Black", sans-serif; --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+main { overflow-x: clip; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 17px/1.6 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.mono { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; }
+
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-block: 14px; border-bottom: 2px dashed var(--text); }
+.mark { font: 800 22px/1 var(--display); color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.mark i { width: 22px; height: 22px; border-radius: 48% 52% 45% 55%; background: var(--ink-pink); display: inline-block; box-shadow: 4px 3px 0 var(--ink-blue); mix-blend-mode: multiply; }
+header nav { display: flex; gap: 20px; margin-left: auto; }
+header nav a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+header nav a:hover { color: var(--accent); text-decoration: underline; }
+
+.hero { position: relative; isolation: isolate; padding-block: 56px 64px; }
+.blob { position: absolute; z-index: -1; border-radius: 47% 53% 44% 56% / 52% 45% 55% 48%; mix-blend-mode: multiply; }
+.blob::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--grain); opacity: .35; }
+.blob--y { width: min(46vw, 460px); aspect-ratio: 1; right: 2%; top: 6%; background: radial-gradient(circle, rgba(35,35,35,.2) 1px, transparent 1.6px) 0 0 / 7px 7px, var(--ink-yellow); }
+.blob--p { width: min(30vw, 300px); aspect-ratio: 1.2; right: 22%; top: 42%; background: var(--ink-pink); }
+.hero .tag { display: inline-block; border: 2px solid var(--text); padding: 6px 10px; rotate: -3deg; text-transform: uppercase; margin-bottom: 18px; }
+.hero h1 { position: relative; margin: 0 0 24px; font: 800 clamp(56px, 10.5vw, 150px)/.86 var(--display); letter-spacing: -.02em; color: var(--ink-blue); max-width: 9ch; }
+.hero h1::after { content: attr(data-text); position: absolute; inset: 0; color: var(--ink-pink); mix-blend-mode: multiply; translate: 4px -3px; pointer-events: none; transition: translate .15s; }
+.hero:hover h1::after { translate: 2px -1px; }
+.hero p { max-width: 40ch; font-size: 19px; margin: 0 0 28px; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; background: var(--ink-pink); color: var(--text); border: 2px solid var(--text); font: 600 17px/1 var(--sans); text-decoration: none; box-shadow: 5px 5px 0 var(--ink-blue); transition: translate .15s, box-shadow .15s; }
+.btn:hover { translate: -2px -2px; box-shadow: 7px 7px 0 var(--ink-blue); }
+.hero p.next { margin: 22px 0 0; font-size: 13px; }
+
+.shelf { padding-block: 24px 72px; }
+.shelf-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; border-top: 2px solid var(--text); padding-top: 14px; margin-bottom: 28px; }
+.shelf-head h2 { margin: 0; font: 800 40px/1 var(--display); }
+.shelf-head p { margin: 0; color: var(--text-muted); }
+.covers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 40px 28px; }
+.cover a { color: inherit; text-decoration: none; display: block; }
+.cover a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }
+.art { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 3 / 4; border: 2px solid var(--text); background: #fbf8f1; }
+.art > span { position: absolute; mix-blend-mode: multiply; }
+.art::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .22; pointer-events: none; }
+.art b { position: absolute; left: 10px; bottom: 8px; right: 10px; font: 800 26px/.9 var(--display); color: var(--text); mix-blend-mode: multiply; }
+.cover h3 { margin: 12px 0 2px; font: 600 18px/1.3 var(--sans); }
+.cover .meta { display: flex; justify-content: space-between; gap: 8px; }
+.cover .ed { color: var(--text-muted); }
+.cover .sold { color: var(--text-muted); }
+.cover .sold s { text-decoration-thickness: 2px; }
+
+.notes { border-top: 2px dashed var(--text); }
+.notes .wrap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; padding-block: 36px; }
+.notes h2 { margin: 0 0 4px; font: 800 22px/1.1 var(--display); }
+.notes p { margin: 0; color: var(--text-muted); font-size: 16px; }
+footer .wrap { padding-block: 20px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; color: var(--text-muted); font-size: 15px; }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 760px) {
+  header nav { display: none; }
+  .hero { padding-top: calc(58vw + 24px); }
+  .blob--y { width: 62vw; right: -6vw; top: 20px; }
+  .blob--p { width: 42vw; left: 4vw; top: 26vw; }
+  .notes .wrap { grid-template-columns: 1fr; gap: 20px; }
+  .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  .art b { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .hero h1::after { transition: none; } .btn:hover { translate: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#"><i aria-hidden="true"></i>Paper Moth</a>
+    <nav aria-label="Main"><a href="#shop">Shop</a><a href="#notes">Printing for you</a><a href="#notes">Visit</a></nav>
+    <a href="#" class="mono" style="display:inline-flex;align-items:center;min-height:44px">BAG (0)</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="t">
+    <span class="blob blob--y" aria-hidden="true"></span>
+    <span class="blob blob--p" aria-hidden="true"></span>
+    <span class="tag mono">Winter editions · out now</span>
+    <h1 id="t" data-text="Printed in two inks.">Printed in two inks.</h1>
+    <p>Zines, posters and calendars from our riso studio in Glasgow. Small runs, soy inks, uncoated paper, and the odd happy misprint.</p>
+    <a class="btn" href="#shop">Browse the shelf</a>
+    <p class="next mono">Orders before 18 Dec arrive before Christmas (UK).</p>
+  </section>
+
+  <section class="shelf wrap" id="shop" aria-labelledby="shelf">
+    <div class="shelf-head">
+      <h2 id="shelf">The shelf</h2>
+      <p class="mono">8 titles · editions of 40 to 200</p>
+    </div>
+    <ul class="covers">
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: a blue sun over pink hills"><span style="left:-10%;bottom:-6%;width:120%;height:46%;border-radius:50% 50% 0 0;background:var(--ink-pink)"></span><span style="left:30%;top:16%;width:44%;aspect-ratio:1;border-radius:50%;background:var(--ink-blue)"></span><b>Low Sun</b></div><h3>Low Sun, A3 poster</h3></a><p class="meta mono"><span>£18</span><span class="ed">ed. of 120</span></p></li>
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: overlapping yellow and blue rectangles like a city"><span style="left:8%;top:30%;width:34%;height:70%;background:var(--ink-blue)"></span><span style="left:32%;top:14%;width:30%;height:86%;background:var(--ink-yellow)"></span><span style="left:56%;top:40%;width:36%;height:60%;background:var(--ink-pink)"></span><b>Night Bus</b></div><h3>Night Bus, zine no. 7</h3></a><p class="meta mono"><span>£8</span><span class="ed">ed. of 200</span></p></li>
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: a pink moth with blue wing spots"><span style="left:14%;top:20%;width:36%;height:44%;border-radius:60% 10% 60% 40%;background:var(--ink-pink)"></span><span style="right:14%;top:20%;width:36%;height:44%;border-radius:10% 60% 40% 60%;background:var(--ink-pink)"></span><span style="left:26%;top:32%;width:12%;aspect-ratio:1;border-radius:50%;background:var(--ink-blue)"></span><span style="right:26%;top:32%;width:12%;aspect-ratio:1;border-radius:50%;background:var(--ink-blue)"></span><b>Moths of the Clyde</b></div><h3>Moths of the Clyde</h3></a><p class="meta mono"><span>£12</span><span class="ed">ed. of 80</span></p></li>
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: a grid of twelve yellow and blue squares, one per month"><span style="inset:12% 10% 22%;background:repeating-linear-gradient(90deg,var(--ink-yellow) 0 22%,transparent 22% 26%),repeating-linear-gradient(0deg,var(--ink-blue) 0 4%,transparent 4% 33.3%)"></span><b>2027</b></div><h3>2027 wall calendar</h3></a><p class="meta mono"><span>£24</span><span class="ed">ed. of 150</span></p></li>
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: blue wavy lines over a yellow circle"><span style="left:20%;top:12%;width:60%;aspect-ratio:1;border-radius:50%;background:var(--ink-yellow)"></span><span style="inset:40% 0 20%;background:repeating-linear-gradient(170deg,var(--ink-blue) 0 6px,transparent 6px 16px)"></span><b>Tidal</b></div><h3>Tidal, A4 print</h3></a><p class="meta mono"><span>£14</span><span class="ed">ed. of 60</span></p></li>
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: pink and blue hands overlapping"><span style="left:10%;top:18%;width:46%;height:58%;border-radius:40% 40% 20% 20%;background:var(--ink-blue)"></span><span style="left:40%;top:26%;width:46%;height:58%;border-radius:40% 40% 20% 20%;background:var(--ink-pink)"></span><b>Two Hands</b></div><h3>Two Hands, risograph guide</h3></a><p class="meta mono"><span>£10</span><span class="ed">ed. of 200</span></p></li>
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: a yellow star with a blue offset shadow"><span style="left:22%;top:16%;width:56%;aspect-ratio:1;background:var(--ink-blue);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)"></span><span style="left:19%;top:13%;width:56%;aspect-ratio:1;background:var(--ink-yellow);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)"></span><b>Gold Star</b></div><h3>Gold Star, greeting cards</h3></a><p class="meta mono"><span>£9</span><span class="ed">pack of 6</span></p></li>
+      <li class="cover"><a href="#"><div class="art" role="img" aria-label="Cover: a pink spiral on paper"><span style="left:16%;top:14%;width:68%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,var(--ink-pink) 0 8px,transparent 8px 18px)"></span><b>Loop</b></div><h3>Loop, A3 poster</h3></a><p class="meta mono sold"><span><s>£18</s> sold out</span><span class="ed">ed. of 40</span></p></li>
+    </ul>
+  </section>
+
+  <section class="notes" id="notes" aria-label="About the studio">
+    <div class="wrap">
+      <div><h2>Print with us</h2><p>Bring a PDF, leave with 300 copies. Two-colour runs from £60. <a href="#">See the ink list</a>.</p></div>
+      <div><h2>Every copy differs</h2><p>Riso layers never line up perfectly. Small shifts and speckles are part of each print.</p></div>
+      <div><h2>Posted flat</h2><p>Posters ship flat between card. UK delivery £3.50, free over £40.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Paper Moth is a fictional studio made for a DesignRange demo.</span><a href="index.html">All demos</a></div></footer>
+</body>
+</html>

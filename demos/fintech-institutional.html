@@ -76,6 +76,7 @@ footer { grid-column: 1 / -1; font-size: 15px; color: var(--text-muted); }
   header.top nav { display: none; }
   thead { display: none; } td.date { display: none; }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -84,6 +85,7 @@ footer { grid-column: 1 / -1; font-size: 15px; color: var(--text-muted); }
   <nav aria-label="Primary"><a href="#" aria-current="page">Accounts</a><a href="#">Payments</a><a href="#">Savings</a><a href="#">Help</a></nav>
   <span class="user">Signed in as Sam Okafor</span></div></header>
 <main id="main">
+  <h1 class="sr-only">Harbor current account overview</h1>
   <div class="stack">
     <section class="panel" aria-labelledby="bal">
       <p class="balance__label" id="bal">Current account · ending 4417</p>

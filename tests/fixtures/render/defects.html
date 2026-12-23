@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Test fixture for audit_render.mjs. Every defect here is deliberate; the test expects each rule to fire. -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render audit fixture: defects</title>
+<style>
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #ffffff; color: #111111; }
+.low { color: #9a9a9a; }                      /* about 2.8:1 on white: contrast error */
+.wide { width: 900px; height: 20px; background: #dddddd; }   /* sideways overflow at 390px */
+a, button { outline: none; }                   /* focus removed, no replacement */
+.spin { display: inline-block; width: 20px; height: 20px; background: #444; animation: spin 2s linear infinite; }   /* ignores reduced motion */
+@keyframes spin { to { rotate: 360deg; } }
+.tiny { display: inline-block; font-size: 10px; line-height: 1; padding: 0; }
+.s1{font-size:11px}.s2{font-size:13px}.s3{font-size:15px}.s4{font-size:17px}.s5{font-size:19px}.s6{font-size:21px}
+.s7{font-size:23px}.s8{font-size:25px}.s9{font-size:27px}.s10{font-size:29px}.s11{font-size:31px}.s12{font-size:33px}.s13{font-size:35px}
+</style>
+</head>
+<body>
+<h2>No h1 on this page</h2>
+<h4>Skipped level</h4>
+<p class="low">Low contrast body text that fails WCAG AA.</p>
+<div class="wide"></div>
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="40">
+<button type="button"></button>
+<a href="#x">Focus me</a>
+<div><a class="tiny" href="#y">tiny</a></div>
+<span class="spin" aria-hidden="true"></span>
+<input type="text">
+<p><span class="s1">a</span> <span class="s2">b</span> <span class="s3">c</span> <span class="s4">d</span> <span class="s5">e</span> <span class="s6">f</span> <span class="s7">g</span> <span class="s8">h</span> <span class="s9">i</span> <span class="s10">j</span> <span class="s11">k</span> <span class="s12">l</span> <span class="s13">m</span></p>
+</body>
+</html>

@@ -3,11 +3,13 @@
 
 Run: python3 -m unittest discover -s tests/validation -p "test_*.py"
 """
+import contextlib
 import io
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 
@@ -110,6 +112,54 @@ class ScanTests(unittest.TestCase):
             with self.subTest(demo=f):
                 self.assertLessEqual(len(self.signals(rep)), 2, rep["signals"])
                 self.assertEqual(self.signals(rep, "accessibility"), set(), rep["signals"])
+
+    def test_dr_allow_justifies_reflex_but_not_accessibility(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "page.css")
+            with open(p, "w") as fh:
+                fh.write("/* dr-allow: gradient, motion_without_reduced_motion */\n"
+                         ".a{background:linear-gradient(#000,#fff)} .b{background:linear-gradient(red,blue)}\n"
+                         ".c{animation: spin 1s infinite}\n")
+            code, rep = run_scan(p)
+            self.assertNotIn("gradient", self.signals(rep))
+            self.assertIn("gradient", {x["signal"] for x in rep["justified"]})
+            self.assertIn("motion_without_reduced_motion", self.signals(rep, "accessibility"))
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(scan_design.main([p, "--fail-on", "reflex"]), 0)
+
+    def test_allow_needs_every_contributing_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, head in (("a.css", "/* dr-allow: gradient */"), ("b.css", "")):
+                with open(os.path.join(d, name), "w") as fh:
+                    fh.write(head + ".x{background:linear-gradient(#000,#fff)}")
+            _, rep = run_scan(d)
+            self.assertIn("gradient", self.signals(rep))
+
+    def test_allow_flag_and_bad_allow(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.css")
+            with open(p, "w") as fh:
+                fh.write(".a{background:linear-gradient(#000,#fff)} .b{background:radial-gradient(red,blue)}")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                scan_design.main([p, "--json", "--allow", "gradient"])
+            self.assertEqual(json.loads(buf.getvalue())["signals"], [])
+            with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(scan_design.main([p, "--allow", "outline_removed_without_focus_visible"]), 2)
+
+    def test_hard_shadows_patterns_masks_and_fallback_fonts_are_not_reflexes(self):
+        css = (".a{box-shadow:5px 5px 0 #000} .b{box-shadow:4px 4px 0 var(--x)} .c{box-shadow:inset 0 1px 0 #fff}"
+               ".d{box-shadow:0 0 0 1px red} .e{background:radial-gradient(circle,#000 2px,transparent 2.6px) 0 0/14px 14px}"
+               ".f{background:linear-gradient(#ccc 1px,transparent 1px)} .g{mask-image:linear-gradient(90deg,transparent,#000)}"
+               ".h{-webkit-mask-image:linear-gradient(90deg,transparent,#000)}"
+               "body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}")
+        r = scan_design.scan_text(css)
+        self.assertEqual(r["shadow"], 0)
+        self.assertEqual(r["gradient"], 0)
+        self.assertEqual(r["_fonts"], {})
+        soft = scan_design.scan_text(".a{box-shadow:0 10px 30px rgba(0,0,0,.2)} body{font-family:Inter,sans-serif}")
+        self.assertEqual(soft["shadow"], 1)
+        self.assertIn("Inter", soft["_fonts"])
 
     def test_fail_on_exit_code(self):
         with redirect_stdout(io.StringIO()):
@@ -267,3 +317,190 @@ class ScreenshotScriptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+
+import tokens  # noqa: E402
+
+RENDER = os.path.join(ROOT, "tests", "fixtures", "render")
+AUDIT = os.path.join(SCRIPTS, "audit_render.mjs")
+
+
+def _chrome():
+    if os.environ.get("CHROME_PATH") and os.path.exists(os.environ["CHROME_PATH"]):
+        return os.environ["CHROME_PATH"]
+    for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        if shutil.which(n):
+            return shutil.which(n)
+    mac = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    return mac if os.path.exists(mac) else None
+
+
+def _node22():
+    node = shutil.which("node")
+    if not node:
+        return None
+    out = subprocess.run([node, "-e", "console.log(typeof WebSocket)"], capture_output=True, text=True)
+    return node if out.stdout.strip() == "function" else None
+
+
+class TokensTests(unittest.TestCase):
+    CSS = """
+    :root {
+      --surface: #ffffff; --surface-alt: #f4f4f4;
+      --text: #111111; --text-muted: #6b6b6b;
+      --accent: #1d4e89; --link: var(--accent);
+      --radius-md: 4px; --space-4: 1rem;
+      --font-sans: "Inter Tight", system-ui, sans-serif;
+      --dur-fast: 120ms; --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    }
+    .x { --ignored: red; }
+    """
+
+    def test_extract_reads_root_only(self):
+        t = tokens.extract(self.CSS)
+        self.assertIn("--surface", t)
+        self.assertNotIn("--ignored", t)
+        self.assertEqual(len(t), 11)
+
+    def test_dtcg_types_and_aliases(self):
+        d = tokens.to_dtcg(tokens.extract(self.CSS))
+        self.assertEqual(d["color"]["surface"], {"$value": "#ffffff", "$type": "color"})
+        self.assertEqual(d["color"]["link"]["$value"], "#1d4e89")
+        self.assertIn("alias", d["color"]["link"]["$description"])
+        self.assertEqual(d["size"]["radius-md"]["$value"], {"value": 4.0, "unit": "px"})
+        self.assertEqual(d["duration"]["dur-fast"]["$value"], {"value": 120.0, "unit": "ms"})
+        self.assertEqual(d["easing"]["ease-out"]["$value"], [0.2, 0, 0, 1])
+        self.assertEqual(d["font"]["font-sans"]["$value"][0], "Inter Tight")
+
+    def test_tailwind_has_no_self_reference(self):
+        out = tokens.to_tailwind(tokens.extract(self.CSS))
+        self.assertTrue(out.startswith("@theme inline {"))
+        for line in out.splitlines():
+            if ": var(" in line:
+                name, ref = line.strip().rstrip(";").split(": var(")
+                self.assertNotEqual(name, ref.rstrip(")"), line)
+        self.assertIn("--color-surface: var(--surface);", out)
+
+    def test_check_flags_low_body_contrast(self):
+        t = tokens.extract(":root { --surface: #ffffff; --text: #aaaaaa; --text-muted: #cccccc; }")
+        problems, notes, pairs = tokens.check(t)
+        self.assertEqual(len(pairs), 2)
+        self.assertEqual(len(problems), 1)          # body text fails
+        self.assertTrue(any("muted" in n for n in notes))  # muted reported as a note
+
+    def test_cli_on_demos(self):
+        demos = os.path.join(ROOT, "demos")
+        for f in sorted(os.listdir(demos)):
+            if f.endswith(".html") and f != "index.html":
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(tokens.main([os.path.join(demos, f), "--format", "check"]), 0, f)
+
+    def test_cli_usage(self):
+        self.assertEqual(tokens.main(["/nonexistent.css"]), 2)
+
+    def test_every_style_token_set_passes_check(self):
+        sdir = os.path.join(SCRIPTS, "..", "references", "styles")
+        for f in sorted(os.listdir(sdir)):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(tokens.main([os.path.join(sdir, f), "--format", "check"]), 0, f)
+
+    def test_mode_pairing(self):
+        t = tokens.extract(":root { --surface: #fff; --surface-deep: #111; --text: #111; --on-deep: #fff; }")
+        problems, _, pairs = tokens.check(t)
+        self.assertEqual(problems, [])
+        self.assertEqual({(a, b) for a, b, _, _ in pairs}, {("--text", "--surface"), ("--on-deep", "--surface-deep")})
+
+
+@unittest.skipUnless(_chrome() and _node22(), "needs Chrome and Node 22+")
+class RenderAuditTests(unittest.TestCase):
+    def audit(self, path, *extra):
+        env = dict(os.environ, DR_WAIT_MS="300")
+        res = subprocess.run([_node22(), AUDIT, path, "--json", *extra], capture_output=True, text=True, env=env, timeout=120)
+        return res.returncode, json.loads(res.stdout) if res.stdout.strip() else None
+
+    def test_defects_fixture_fires_every_rule(self):
+        code, rep = self.audit(os.path.join(RENDER, "defects.html"))
+        self.assertEqual(code, 0)
+        desktop, mobile = rep["runs"]
+        expect_both = {"contrast", "focus", "headings", "alt", "name", "label", "lang", "scale", "motion"}
+        self.assertTrue(expect_both <= {i["rule"] for i in desktop["issues"]})
+        self.assertTrue(expect_both | {"overflow", "target-size"} <= {i["rule"] for i in mobile["issues"]})
+        self.assertNotIn("overflow", {i["rule"] for i in desktop["issues"]})
+
+    def test_clean_fixture_passes_strictly(self):
+        code, rep = self.audit(os.path.join(RENDER, "clean.html"), "--fail-on", "warn")
+        self.assertEqual(code, 0, rep and rep["runs"])
+        self.assertEqual(rep["counts"], {"error": 0, "warn": 0})
+        self.assertGreaterEqual(rep["runs"][0]["stats"]["lowest_contrast"]["ratio"], 4.5)
+
+    def test_fail_on_error_exit_code(self):
+        code, _ = self.audit(os.path.join(RENDER, "defects.html"), "--fail-on", "error")
+        self.assertEqual(code, 1)
+
+    def test_dark_scheme_is_audited_separately(self):
+        path = os.path.join(RENDER, "dark-only.html")
+        code, rep = self.audit(path, "--scheme", "both", "--widths", "1440")
+        self.assertEqual([r["scheme"] for r in rep["runs"]], ["light", "dark"])
+        light, dark = rep["runs"]
+        self.assertEqual(light["issues"], [])
+        self.assertIn("contrast", {i["rule"] for i in dark["issues"]})
+        code, _ = self.audit(path, "--scheme", "light", "--fail-on", "error")
+        self.assertEqual(code, 0)
+        code, _ = self.audit(path, "--scheme", "dark", "--fail-on", "error")
+        self.assertEqual(code, 1)
+
+    def test_reduced_motion_respected_by_clean_fixture(self):
+        _, rep = self.audit(os.path.join(RENDER, "clean.html"), "--widths", "390")
+        self.assertNotIn("motion", {i["rule"] for i in rep["runs"][0]["issues"]})
+
+    def test_bad_scheme_is_usage_error(self):
+        res = subprocess.run([_node22(), AUDIT, os.path.join(RENDER, "clean.html"), "--scheme", "sepia"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 2)
+
+    def test_missing_viewport_is_reported(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "noviewport.html")
+            with open(p, "w") as fh:
+                fh.write('<!DOCTYPE html><html lang="en"><title>x</title><h1>Hi</h1></html>')
+            _, rep = self.audit(p, "--widths", "390")
+            self.assertIn("viewport", {i["rule"] for i in rep["runs"][0]["issues"]})
+
+    def test_screenshots_written(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, rep = self.audit(os.path.join(RENDER, "clean.html"), "--shots", d)
+            files = sorted(os.listdir(d))
+            self.assertEqual(files, ["clean-1440.png", "clean-390.png"])
+            with open(os.path.join(d, files[0]), "rb") as fh:
+                self.assertEqual(fh.read(8), b"\x89PNG\r\n\x1a\n")
+
+
+class AuditScriptBasics(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_usage_and_syntax(self):
+        res = subprocess.run(["node", AUDIT], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 2)
+        self.assertEqual(subprocess.run(["node", "--check", AUDIT]).returncode, 0)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_no_browser_exit_code(self):
+        env = {"PATH": os.path.dirname(shutil.which("node")) + ":/nonexistent", "CHROME_PATH": "/nonexistent/chrome", "HOME": os.environ.get("HOME", "/tmp")}
+        res = subprocess.run(["node", AUDIT, os.path.join(RENDER, "clean.html")], capture_output=True, text=True, env=env)
+        if res.returncode != 3:
+            self.skipTest("a browser is installed next to node; cannot simulate its absence")
+        self.assertIn("Visual verification not performed", res.stderr)
+
+
+class AllDemosRenderClean(unittest.TestCase):
+    @unittest.skipUnless(_chrome() and _node22() and os.environ.get("DR_FULL"), "set DR_FULL=1 (slow: renders every demo)")
+    def test_every_demo_has_no_rendered_findings(self):
+        demos = os.path.join(ROOT, "demos")
+        for f in sorted(os.listdir(demos)):
+            if f.endswith(".html"):
+                text = open(os.path.join(demos, f), encoding="utf-8").read()
+                scheme = "both" if "prefers-color-scheme: dark" in text else "light"
+                res = subprocess.run([_node22(), AUDIT, os.path.join(demos, f), "--json", "--fail-on", "warn", "--scheme", scheme],
+                                     capture_output=True, text=True, timeout=180)
+                self.assertEqual(res.returncode, 0, f + ": " + res.stdout[-800:])

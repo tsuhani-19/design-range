@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Test fixture for audit_render.mjs. A small page that should produce no findings. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render audit fixture: clean</title>
+<style>
+body { margin: 0; padding: 24px; font: 16px/1.5 system-ui, sans-serif; background: #fbfaf7; color: #1c1b19; }
+h1 { font-size: 32px; margin: 0 0 16px; }
+p { max-width: 60ch; color: #4f4c46; }
+a { color: #1d4e89; display: inline-flex; align-items: center; min-height: 44px; }
+a:focus-visible, button:focus-visible { outline: 2px solid #1d4e89; outline-offset: 2px; }
+button { font: inherit; min-height: 44px; padding: 0 16px; background: #1c1b19; color: #fbfaf7; border: 0; }
+label { display: block; margin-top: 16px; }
+input { font: inherit; min-height: 44px; width: 100%; max-width: 320px; box-sizing: border-box; }
+input:focus-visible { outline: 2px solid #1d4e89; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Clean fixture</h1>
+<p>Readable body text on a warm surface.</p>
+<a href="#more">Read more</a>
+<label for="email">Email</label>
+<input id="email" type="email" autocomplete="email">
+<p><button type="button">Save</button></p>
+</main>
+</body>
+</html>
