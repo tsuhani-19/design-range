@@ -26,19 +26,20 @@ Use the first that is available:
 
 1. **Browser automation tools** in your environment (e.g. a browser MCP, Claude in Chrome, Playwright MCP): open the page, take screenshots at ~1440px and ~390px wide, scroll through.
 2. **Playwright or Puppeteer** already in the project: a short script that screenshots the route at two widths.
-3. **Headless Chrome/Chromium on the machine:** `node scripts/audit_render.mjs <url-or-file> --shots <dir>` (this skill's helper, Node 22+) renders at 1440 and 390 widths, saves screenshots and measures what eyes miss. `scripts/screenshot.sh` takes screenshots only, for machines without Node 22. If Playwright is installed, `scripts/check_render.py <url-or-file>` is an alternative that also catches collapsed grids and text spilling out of its box.
+3. **Headless Chrome/Chromium on the machine:** `node scripts/audit_render.mjs <url-or-file> --shots <dir>` (this skill's helper, Node 22+) renders at 1440 and 390 widths, saves screenshots and measures what eyes miss. `scripts/screenshot.sh` takes screenshots only, for machines without Node 22. If Playwright is installed, `scripts/check_render.py <url-or-file>` is a second opinion that checks overflow, overlap, touch targets and fonts the same way.
 
 ### What the rendered audit measures
 
 | Rule | What it checks | Level |
 | --- | --- | --- |
-| contrast | Computed text colour against the effective background, per element. Text over images or gradients is counted but not measured | error below the WCAG minimum by more than 1, else warn |
+| contrast | Computed text colour against what is actually painted behind the text: the audit samples points on each line, asks the browser which elements are stacked there, and composites them, so a decorative disc, blob or band behind body text counts, and so does text faded with `opacity`. Text over images or gradients is counted but not measured; text inside `role="img"`, `aria-hidden` or an svg is part of a picture and exempt | error below the WCAG minimum by more than 1, else warn |
 | overflow | The page scrolls sideways; names the elements that stick out | error |
-| target-size | Tap targets under 24px on narrow viewports (inline links in text are exempt) | warn |
+| layout | Text drawn over other text, text spilling out of its own box, and long text squeezed into a column under 110px wide at desktop width (the signature of a collapsed grid or subgrid) | error, spill is warn |
+| target-size | On narrow viewports, tap targets under 24px (the WCAG 2.2 minimum) and under 44px (this skill's rule for touch). Links inside running text, off-screen skip links and controls wrapped in a large enough label are exempt | warn |
 | headings | Missing or multiple h1, skipped levels | warn |
 | focus | Focusable elements that look identical when focused | error |
 | alt, name, label | Images without alt, links and buttons with no accessible name, unlabelled fields | error |
-| fonts | Web fonts that failed to load (the fallback is what users see) | warn |
+| fonts | Web fonts that failed to load, and families the text asks for that nothing loads at the weight in use (a missing font link or a typo). Common system fonts are not reported | warn |
 | scale | More than 12 rendered font sizes, more than 3 families, more than 5 radii | warn |
 | console | JavaScript errors on the page | warn |
 | motion | Animations still running although the audit emulates `prefers-reduced-motion: reduce` | warn |

@@ -56,6 +56,12 @@ footer { padding: 20px; font-size: 13px; color: var(--text-muted); border-top: 1
   section.contact h2, section.contact .links { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) { header.corner a { display: inline-flex; align-items: center; min-height: 44px; } }
+
+/* Touch: every control at least 44px on phones (found by the rendered audit in 1.3) */
+@media (max-width: 600px) {
+  header.corner nav a { min-width: 44px; justify-content: center; }
+  #contact .links a { min-height: 44px; display: flex; align-items: center; }
+}
 </style>
 </head>
 <body>

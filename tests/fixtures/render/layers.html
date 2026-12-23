@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Render fixture: contrast problems that only show when you look at what is painted behind the text.
+     1. Body text drawn over a sibling shape (a decorative disc), not over its own ancestors.
+     2. Muted text made with opacity instead of a colour.
+     The control paragraph sits over a pale band and passes. Do not "fix" this file. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layered contrast fixture</title>
+<style>
+body { margin: 0; background: #ffffff; color: #1a1a1a; font: 16px/1.5 system-ui, sans-serif; }
+main { position: relative; padding: 48px 24px; max-width: 640px; }
+h1 { margin: 0 0 16px; font-size: 32px; }
+.stage { position: relative; margin-top: 32px; padding: 24px; }
+.disc { position: absolute; inset: 0; border-radius: 60px; background: #1e3a8a; pointer-events: none; }
+.band { position: absolute; inset: 0; background: #f1efe8; }
+.stage p { position: relative; margin: 0; }
+.over-disc { color: #1d4ed8; }
+.faded { opacity: 0.35; color: #333333; margin-top: 40px; }
+.control { color: #1a1a1a; }
+a { color: #1d4ed8; }
+a:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Layers</h1>
+  <div class="stage"><div class="disc" aria-hidden="true"></div><p class="over-disc">Blue text on white is fine. Over this navy disc it is not.</p></div>
+  <p class="faded">This line is faded with opacity.</p>
+  <div class="stage"><div class="band" aria-hidden="true"></div><p class="control">This paragraph sits on a pale band and reads well.</p></div>
+</main>
+</body>
+</html>

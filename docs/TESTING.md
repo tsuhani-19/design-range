@@ -1,6 +1,6 @@
 # Testing
 
-This page records what was tested for v1.0.0 and v1.1.0 (section 6), what the tests found, and what was **not** tested. All runs were on Linux (a cloud container) on 9 December 2026, with Python 3.13, Node 22, Claude Code 2.1.340 and headless Google Chrome.
+This page records what was tested for each version, what the tests found, and what was **not** tested. The newest version is first. Unless a section says otherwise, runs were on Linux (a cloud container) with Python 3.13, Node 22, Claude Code and headless Google Chrome; the 1.0 validation report in [VALIDATION_REPORT.md](../VALIDATION_REPORT.md) was run on macOS.
 
 Run the automated checks yourself with:
 
@@ -8,9 +8,36 @@ Run the automated checks yourself with:
 ./tests/run_all.sh
 ```
 
-## Version 1.2.0 (23 December 2026)
+## Version 1.3.0 (23 December 2026)
 
-Before building 1.2, version 1.1 was re-tested from a clean copy of its commit: 1,088 validator checks, 31 tests and `claude plugin validate --strict` all passed.
+1.3.0 merges the published 1.2 with a second line of work that grew from 1.0 in parallel (styles, demos, `audit_render.mjs`, `tokens.py`). That second line was tested on its own first; its two test rounds are kept below as "Audit line, round 1 and 2". This section covers the merged result.
+
+| Check | Result |
+| --- | --- |
+| `DR_FULL=1 ./tests/run_all.sh` | Passed. 1,462 validator checks (re-run after the last doc edit); 58 unit tests in 11 minutes, none skipped (most of the time is rendering every demo with both checkers); `claude plugin validate` passed |
+| Rendered audit, all 18 demo pages | 0 errors and 0 warnings at 1440px and 390px with the 1.3 checks (painted-backdrop contrast, layout breakage, 44px targets, missing fonts). The admin console in light and dark |
+| `check_render.py` (Playwright), all 18 demo pages | No errors or warnings at 1440px and 390px |
+| Audit against ground truth | `layers.html`: text over a sibling disc measures 1.55:1 and text at 35% opacity 1.99:1, matching hand calculation (`contrast.py` gives 1.55 and 1.98). The control paragraph passes. The 1.2 audit measured both failing lines as 6.7:1 and passed them. `broken-layout.html` (a real collapsed subgrid from the 1.1 pilot) now fails `audit_render.mjs` too, with "collapsed" and "drawn over other text" findings |
+| Plugin validate, install, details, project scope, uninstall (throwaway home) | Passed. `claude plugin details` reports 1.3.0, the `UserPromptSubmit` hook, about 210 tokens always on and about 6k when invoked |
+| skills CLI list, project install, global install, remove | Passed. The installed copy has all 26 styles and 6 scripts, and the audit and `tokens.py` run from it |
+
+**What the 1.3 checks found in our own demos, all fixed:**
+
+- **The festival headline was hard to read.** The red second line sat on the orange disc at 1.3:1, and on a phone "grid." almost disappeared. The 1.2 audit passed it, because it only looked at the text's ancestors, not at the disc next to it. Black now overprints the disc, and red moved to the first word.
+- **A label was cut off.** In the industrial demo at 390px, "deploy:preview" was clipped under its progress bar. The new spill check found it.
+- **Ten demos had controls under 44px on phones**, the skill's own rule: navigation, table rows, copy buttons, checkboxes and contact links. All are fixed. This was a known limitation in the 1.2 README.
+- **The first run produced false alarms, and the checks were fixed rather than the demos:**
+  - Body background treated as missing. The browser does not hit-test `body` when it is shorter than the page. The root background is now treated as the canvas.
+  - Tight display leading counted as overlapping text. Overlap is now measured on the glyph band of each line.
+  - Cover titles drawn inside an illustration counted for contrast. Text inside `role="img"` is now exempt, as WCAG allows.
+
+**`check_render.py` false alarms, fixed:** it reported Barlow Condensed as not loaded on two demos (the probe measured weight 400, which the page never loads), counted off-screen skip links as tap targets, ignored a checkbox's label, and flagged a headline whose decorative `::after` copy widened `scrollWidth`.
+
+**Not tested in 1.3:** the hook end to end inside a Claude Code session (the CLI here is not signed in, so no model run was possible); a repeat of the baseline comparison; Safari, Firefox, and Chrome on macOS or Windows. The audit cannot see shapes drawn with `::before`/`::after` or measure text over images and gradients.
+
+## Audit line, round 2 (23 December 2026, released in 1.3.0)
+
+Before this round, the round 1 commit was re-tested from a clean copy: 1,088 validator checks, 31 tests and `claude plugin validate --strict` all passed.
 
 | Check | Result |
 | --- | --- |
@@ -22,7 +49,7 @@ Before building 1.2, version 1.1 was re-tested from a clean copy of its commit: 
 | Plugin validate, install, details, project scope, uninstall (throwaway home) | Passed. `claude plugin details` reports 1.2.0, about 150 tokens always on and about 4.6k when invoked |
 | skills CLI list, project install, global install, remove | Passed. The installed copy has all 26 styles and 5 scripts, and the audit runs from it |
 
-**What testing found and fixed in 1.2**
+**What testing found and fixed in this round**
 
 - **The dark-mode audit found a real problem on its first run.** In the admin demo's dark theme, the red "Breached" label measured 4.01:1 on the selected-row colour. The dark danger and accent colours were changed, and both now measure above 5:1.
 - **The audit caught layout bugs in new demos:**
@@ -41,9 +68,9 @@ Before building 1.2, version 1.1 was re-tested from a clean copy of its commit: 
 - **Stale counts.** The plugin and marketplace descriptions still said "20 visual directions, 33 layouts". The validator now checks that the counts stated in `SKILL.md` match the files.
 - **The README gallery was missing the quiet portfolio demo.** The validator now checks that every demo is linked, has a screenshot, and is shown in the README.
 
-**Known limitation found in 1.2:** the contrast check only measures text against its ancestors' backgrounds. Text that overlaps a sibling shape (for example a decorative disc positioned behind it) is measured against the page colour. Screenshot review covers this for now; it is on the roadmap.
+**Known limitation found in this round:** the contrast check only measured text against its ancestors' backgrounds, so text over a sibling shape (a decorative disc behind it) was measured against the page colour. Fixed in 1.3.0.
 
-## Version 1.1.0 (15 December 2026)
+## Audit line, round 1 (15 December 2026, released in 1.3.0)
 
 | Check | Result |
 | --- | --- |
@@ -61,7 +88,7 @@ Before building 1.2, version 1.1 was re-tested from a clean copy of its commit: 
 - Three app screens had no h1. Each now has a visually hidden page title.
 - In the docs demo, code blocks used the browser's default monospace font instead of the chosen font.
 
-**Not tested in 1.1:** the audit on Windows or macOS Chrome builds (it was run on Linux only), and the same items as 1.0 listed below.
+**Not tested in round 1:** the audit on Windows or macOS Chrome builds (it was run on Linux only), and the same items as 1.0 listed below.
 
 ## 1. Automated checks (1.0.0)
 

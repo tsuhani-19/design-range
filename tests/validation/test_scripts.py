@@ -65,7 +65,8 @@ class ContrastTests(unittest.TestCase):
         import re
         sdir = os.path.join(ROOT, "skills", "design-range", "references", "styles")
         for f in sorted(os.listdir(sdir)):
-            text = open(os.path.join(sdir, f), encoding="utf-8").read()
+            with open(os.path.join(sdir, f), encoding="utf-8") as fh:
+                text = fh.read()
             block = text.split("## Color direction", 1)[1].split("```css", 1)[1].split("```", 1)[0]
             block = re.sub(r"/\*.*?\*/", "", block, flags=re.S)  # ignore alternative palettes in comments
             toks = dict(re.findall(r"(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})", block))
@@ -283,7 +284,8 @@ class PromptHookTests(unittest.TestCase):
     def test_existing_design_file_changes_the_reminder(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, "DESIGN.md"), "w").write("# Design direction\n")
+            with open(os.path.join(d, "DESIGN.md"), "w", encoding="utf-8") as fh:
+                fh.write("# Design direction\n")
             res = run_hook(json.dumps({"prompt": "add a pricing page", "cwd": d}))
             self.assertEqual(res.returncode, 0)
             text = json.loads(res.stdout)["hookSpecificOutput"]["additionalContext"]
@@ -300,7 +302,8 @@ class PromptHookTests(unittest.TestCase):
         self.assertEqual(res.stdout.strip(), "")
 
     def test_hooks_json_points_at_the_script(self):
-        cfg = json.load(open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8"))
+        with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as fh:
+            cfg = json.load(fh)
         cmd = cfg["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
         self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/ui_prompt_reminder.py", cmd)
 
@@ -477,6 +480,71 @@ class RenderAuditTests(unittest.TestCase):
                 self.assertEqual(fh.read(8), b"\x89PNG\r\n\x1a\n")
 
 
+class RenderAuditLayerTests(unittest.TestCase):
+    """1.3 checks: what is painted behind text, layout breakage, 44px targets, missing fonts."""
+
+    def audit(self, path, *extra):
+        env = dict(os.environ, DR_WAIT_MS="300")
+        res = subprocess.run([_node22(), AUDIT, path, "--json", *extra], capture_output=True, text=True, env=env, timeout=120)
+        return res.returncode, json.loads(res.stdout) if res.stdout.strip() else None
+
+    def page(self, d, body, css=""):
+        p = os.path.join(d, "t.html")
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+                     "<title>t</title><style>body{margin:0;font:16px/1.5 sans-serif;color:#111;background:#fff} a:focus-visible,button:focus-visible{outline:3px solid #111}"
+                     + css + "</style></head><body><main><h1>T</h1>" + body + "</main></body></html>")
+        return p
+
+    @unittest.skipUnless(_chrome() and _node22(), "needs Chrome and Node 22+")
+    def test_text_over_a_sibling_shape_and_faded_text_are_measured(self):
+        _, rep = self.audit(os.path.join(RENDER, "layers.html"), "--widths", "1440")
+        issues = [i for i in rep["runs"][0]["issues"] if i["rule"] == "contrast"]
+        by_where = {i["where"].split(" > ")[-1]: i["msg"] for i in issues}
+        self.assertEqual(set(by_where), {"p.over-disc", "p.faded"})
+        self.assertIn("1.55:1", by_where["p.over-disc"])
+        self.assertIn("over a shape", by_where["p.over-disc"])
+        self.assertIn("faded by opacity 0.35", by_where["p.faded"])
+        self.assertRegex(by_where["p.faded"], r"text 1\.9\d:1")   # #333 at 35% on white is 1.98:1
+
+    @unittest.skipUnless(_chrome() and _node22(), "needs Chrome and Node 22+")
+    def test_collapsed_grid_and_overlapping_text_are_caught(self):
+        code, rep = self.audit(os.path.join(FIX, "broken-layout.html"), "--fail-on", "error")
+        self.assertEqual(code, 1)
+        msgs = [i["msg"] for r in rep["runs"] for i in r["issues"] if i["rule"] == "layout"]
+        self.assertTrue(any("collapsed" in m for m in msgs), msgs)
+        self.assertTrue(any("drawn over other text" in m for m in msgs), msgs)
+
+    @unittest.skipUnless(_chrome() and _node22(), "needs Chrome and Node 22+")
+    def test_touch_targets_44_with_exemptions(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.page(d, '<button style="height:36px;width:120px">Save draft</button>'
+                             '<p>Read the <a href="#">privacy notice</a> before you continue with the rest of this form.</p>'
+                             '<label style="display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center">'
+                             '<input type="checkbox" aria-label="Select row" style="width:16px;height:16px;margin:0"></label>'
+                             '<a class="skip" href="#x" style="position:absolute;left:-999px">Skip</a>')
+            _, rep = self.audit(p, "--widths", "390")
+            targets = [i for i in rep["runs"][0]["issues"] if i["rule"] == "target-size"]
+            self.assertEqual(len(targets), 1, targets)
+            self.assertIn("120x36px, under 44px", targets[0]["msg"])
+
+    @unittest.skipUnless(_chrome() and _node22(), "needs Chrome and Node 22+")
+    def test_font_that_never_loaded_is_reported(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.page(d, "<p class=f>Set in a font that no link loads.</p>", ".f{font-family:'Fraunces Missing Display',serif}")
+            _, rep = self.audit(p, "--widths", "1440")
+            msgs = [i["msg"] for i in rep["runs"][0]["issues"] if i["rule"] == "fonts"]
+            self.assertTrue(any("Fraunces Missing Display" in m for m in msgs), msgs)
+
+    @unittest.skipUnless(_chrome() and _node22(), "needs Chrome and Node 22+")
+    def test_text_inside_a_picture_is_exempt(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.page(d, '<div role="img" aria-label="Poster" style="background:#fff;padding:20px"><b style="color:#eee">Poster title</b></div>')
+            _, rep = self.audit(p, "--widths", "1440")
+            self.assertNotIn("contrast", {i["rule"] for i in rep["runs"][0]["issues"]})
+            self.assertEqual(rep["runs"][0]["stats"]["text_in_pictures"], 1)
+
+
 class AuditScriptBasics(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_usage_and_syntax(self):
@@ -499,8 +567,20 @@ class AllDemosRenderClean(unittest.TestCase):
         demos = os.path.join(ROOT, "demos")
         for f in sorted(os.listdir(demos)):
             if f.endswith(".html"):
-                text = open(os.path.join(demos, f), encoding="utf-8").read()
+                with open(os.path.join(demos, f), encoding="utf-8") as fh:
+                    text = fh.read()
                 scheme = "both" if "prefers-color-scheme: dark" in text else "light"
                 res = subprocess.run([_node22(), AUDIT, os.path.join(demos, f), "--json", "--fail-on", "warn", "--scheme", scheme],
                                      capture_output=True, text=True, timeout=180)
                 self.assertEqual(res.returncode, 0, f + ": " + res.stdout[-800:])
+
+    @unittest.skipUnless(_render_available() and os.environ.get("DR_FULL"), "set DR_FULL=1 and install Playwright (slow: renders every demo)")
+    def test_every_demo_passes_check_render(self):
+        demos = os.path.join(ROOT, "demos")
+        for f in sorted(os.listdir(demos)):
+            if f.endswith(".html"):
+                res = subprocess.run([sys.executable, os.path.join(SCRIPTS, "check_render.py"), os.path.join(demos, f)],
+                                     capture_output=True, text=True, timeout=180)
+                with self.subTest(demo=f):
+                    self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+                    self.assertNotIn("[warn]", res.stdout)

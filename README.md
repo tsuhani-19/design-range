@@ -34,11 +34,11 @@ The sameness comes from skipping the decision, not from the gradient. Banning th
 | **Explore mode** | Three directions that differ on structure, not only colour, each with a brief and a recommendation. |
 | **Anti-repetition check** | A table of common reflexes (gradient text, glass, big radii, card grids, default accent...). The agent may use any of them if it names why. |
 | **Critique mode** | A rubric and report format that states the level of verification: rendered and inspected, or code only. |
-| **Rendered audit** | `audit_render.mjs` opens the page in headless Chrome at desktop and mobile widths and measures what code review can't see: computed contrast per element, sideways overflow, tap target sizes, focus visibility, heading order, unlabelled controls, fonts that failed to load, animation that ignores reduced motion, and how many font sizes, colours and radii actually render. `--scheme both` checks light and dark mode. No npm packages; Node 22+ and Chrome. |
+| **Rendered audit** | `audit_render.mjs` opens the page in headless Chrome at desktop and mobile widths and measures what code review can't see: contrast against what is really painted behind each line (a decorative disc behind body text counts, and so does text faded with opacity), sideways overflow, text drawn over text or squeezed by a collapsed grid, tap targets under 44px on phones, focus visibility, heading order, unlabelled controls, missing fonts, animation that ignores reduced motion, and how many font sizes, colours and radii actually render. `--scheme both` checks light and dark mode. No npm packages; Node 22+ and Chrome. |
 | **States, forms and copy** | A state matrix (empty, loading, error, disabled, offline...), form rules, interface copy rules, and how each state looks in each direction. |
 | **Token export** | `tokens.py` turns a direction's CSS variables into W3C design tokens JSON, a Tailwind v4 `@theme inline` block or SCSS, and checks every text token against its surfaces. |
 | **Framework adaptation** | Works with what you have: plain CSS, CSS Modules, Tailwind v3 and v4, CSS-in-JS, MUI, Chakra, Mantine, shadcn/ui, Ant Design, Vuetify. It never adds Tailwind or a component library just to apply a style. |
-| **Helper scripts (optional)** | `audit_render.mjs` and `tokens.py` (above), `contrast.py` (WCAG ratios), `scan_design.py` (heuristic source scan for generic patterns, accessibility gaps and CSS the browser will silently drop; deliberate exceptions can be declared with `dr-allow`), `check_render.py` (an alternative rendered check for machines with Playwright: overflow, collapsed grids, text spilling out of its box), `screenshot.sh` (screenshots only). |
+| **Helper scripts (optional)** | `audit_render.mjs` and `tokens.py` (above), `contrast.py` (WCAG ratios), `scan_design.py` (heuristic source scan for generic patterns, accessibility gaps and CSS the browser will silently drop; deliberate exceptions can be declared with `dr-allow`), `check_render.py` (a second rendered check for machines with Playwright), `screenshot.sh` (screenshots only). |
 
 ## How it works
 
@@ -171,7 +171,7 @@ python3 -m http.server 8000 --directory demos
 | ![Design festival programme](docs/screenshots/festival-swiss-punk.jpg) | ![Mixtape music app](docs/screenshots/music-y2k.jpg) | ![Creative coding club for kids](docs/screenshots/learn-memphis.jpg) |
 | Festival · Swiss Punk | Music app · Y2K | Learning · Memphis |
 
-All products, people and figures in the demos are fictional. The demos were written by hand while developing the skill. They show the intended range; they are not unedited agent output. Every demo passes the rendered audit with no findings at 1440px and 390px (the admin demo in light and dark), which a test enforces.
+All products, people and figures in the demos are fictional. The demos were written by hand while developing the skill. They show the intended range; they are not unedited agent output. Every demo passes the rendered audit with no findings at 1440px and 390px (the admin demo in light and dark), including the 44px tap-size rule on phones, and `check_render.py` reports nothing either. Tests enforce both.
 
 ## Repository layout
 
@@ -207,7 +207,7 @@ This runs the repository validator (structure, metadata, links, style and layout
 - **Tested with Claude Code only.** Other agents that read Agent Skills may work; they have not been tried.
 - **The scanner is heuristic.** `scan_design.py` counts patterns with regular expressions. It is a prompt for review, not a verdict, and it will flag deliberate choices.
 - **Visual verification needs a browser.** Without Chrome or Chromium (and Node 22+ for the audit), critique falls back to code review, and the report says so. The audit measures; it does not judge taste. `check_render.py` additionally needs `pip install playwright`.
-@@DEMOS_DESKTOP_FIRST@@- **Demos are desktop-first.** At 390px several demos have navigation links under 44px tall; the skill's own rule asks for 44px on touch layouts, and `check_render.py` reports these.
+- **The contrast check has blind spots.** Text over images and gradients is reported as not measured, and shapes drawn with `::before` or `::after` are invisible to it. Look at the screenshots for those.
 - **Demos** were checked in headless Chrome only, not Safari or Firefox, and load fonts from Google Fonts.
 
 ## Related projects

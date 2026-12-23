@@ -54,11 +54,15 @@ JS = r"""
     if (r.height < 8 || r.width < 8) continue;
     blocks.push({el, r, txt: txt.slice(0, 28), label: label(el)});
   }
+  // Measure the text itself, not scrollWidth: positioned pseudo-elements (an overprint, a badge) widen
+  // scrollWidth without any text leaving the box.
+  const textSpills = el => { const r = el.getBoundingClientRect(); for (const n of el.childNodes) { if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && (q.right > r.right + 2 || q.left < r.left - 2)) return true; } return false; };
   // text spilling out of its own box (long words in a column that is too narrow) and text squeezed into slivers
   out.spill = []; out.squeezed = [];
   for (const b of blocks) {
     const cs = getComputedStyle(b.el);
-    if (cs.overflowX === 'visible' && b.el.scrollWidth > b.el.clientWidth + 2 && cs.whiteSpace !== 'nowrap') out.spill.push(b.label + ' "' + b.txt + '"');
+    if (cs.overflowX === 'visible' && cs.whiteSpace !== 'nowrap' && textSpills(b.el)) out.spill.push(b.label + ' "' + b.txt + '"');
     if (vw >= 900 && b.txt.length >= 24 && b.r.width < 110) out.squeezed.push(b.label + ' ' + Math.round(b.r.width) + 'px "' + b.txt + '"');
   }
   out.spill = out.spill.slice(0, 6); out.squeezed = out.squeezed.slice(0, 6);
@@ -78,24 +82,31 @@ JS = r"""
     if (!vis(el)) continue;
     const cs = getComputedStyle(el);
     if (el.tagName === 'A' && cs.display === 'inline') continue;     // inline text links are exempt
-    const r = el.getBoundingClientRect();
+    const lab = el.labels && el.labels[0];
+    const r = (lab && lab.contains(el) ? lab : el).getBoundingClientRect();   // a control wrapped in its label: the label is the target
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= vw) continue;     // off-screen until focused (skip links)
     if (r.width < 44 || r.height < 44) out.small.push({el: label(el), w: Math.round(r.width), h: Math.round(r.height)});
   }
   // fonts actually used vs loaded
   const generic = new Set(['serif','sans-serif','monospace','cursive','fantasy','system-ui','ui-sans-serif','ui-serif','ui-monospace','ui-rounded','emoji','math','fangsong','-apple-system','blinkmacsystemfont']);
-  const used = {};
+  const used = {}, variants = {};
   for (const el of document.body.querySelectorAll('*')) {
     if (!vis(el)) continue;
     let has = false; for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { has = true; break; }
     if (!has) continue;
-    const fam = getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '');
+    const ecs = getComputedStyle(el);
+    const fam = ecs.fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '');
     used[fam] = (used[fam] || 0) + 1;
+    (variants[fam] = variants[fam] || new Set()).add(ecs.fontStyle + ' ' + ecs.fontWeight);
   }
   // A family is available if text measured with it differs from the bare fallback. (document.fonts.check() returns
   // true for families it has never heard of, so it cannot detect a web font that failed to load.)
   const ctx = document.createElement('canvas').getContext('2d'), probeText = 'mmmmmmmmmmlliWW@#0123';
-  const width = f => { ctx.font = '72px ' + f; return ctx.measureText(probeText).width; };
-  const available = f => width('"' + f + '", monospace') !== width('monospace') || width('"' + f + '", sans-serif') !== width('sans-serif');
+  // Probe at the style and weight the page actually uses: a family loaded only at 600 measures as the
+  // fallback at the default 400, which used to report a loaded font as missing.
+  const width = (v, f) => { ctx.font = v + ' 72px ' + f; return ctx.measureText(probeText).width; };
+  const available = f => [...(variants[f] || ['normal 400'])].some(v =>
+    width(v, '"' + f + '", monospace') !== width(v, 'monospace') || width(v, '"' + f + '", sans-serif') !== width(v, 'sans-serif'));
   const system = new Set(['arial','helvetica','helvetica neue','georgia','times new roman','times','courier new','courier','menlo','monaco','consolas','segoe ui','sf pro','sf pro text','sf pro display','verdana','tahoma','trebuchet ms','impact']);
   out.fontsUsed = used;
   out.fontsMissing = Object.keys(used).filter(f => !generic.has(f.toLowerCase()) && !system.has(f.toLowerCase()) && !available(f));

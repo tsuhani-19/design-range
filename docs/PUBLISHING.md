@@ -1,6 +1,6 @@
 # Publishing DesignRange
 
-None of these steps have been carried out. The project exists only as a local git repository until the owner decides to publish. Each step below is outward-facing; run it yourself when ready.
+The repository is published at [github.com/tsuhani-19/design-range](https://github.com/tsuhani-19/design-range). Sections 1 and 2 record how it was first set up; for later versions, follow section 6. Every step below is outward-facing: the owner runs it, or approves it.
 
 The manifests and docs already use `tsuhani-19/design-range` as the GitHub path. If you publish under a different owner or name, update these first:
 
@@ -42,9 +42,9 @@ Suggested repository topics: `agent-skills`, `claude-code`, `claude-code-plugin`
 The version lives in `.claude-plugin/plugin.json` and `SKILL.md` metadata; keep them equal (the validator checks this).
 
 ```bash
-git tag -a v1.2.0 -m "DesignRange 1.2.0"
-git push origin v1.1.2
-gh release create v1.1.2 --title "DesignRange 1.1.2" --notes-file CHANGELOG.md
+git tag -a v1.3.0 -m "DesignRange 1.3.0"
+git push origin v1.3.0
+gh release create v1.3.0 --title "DesignRange 1.3.0" --notes-file CHANGELOG.md
 ```
 
 ## 4. Check the install routes against the published repo

@@ -9,7 +9,7 @@ Design Brief
 - Direction: Swiss Punk: a graphic design festival whose audience knows the Swiss grid and enjoys seeing it broken. (Rejected: Swiss International, correct but too polite for the theme "unlearning".)
 - Layout: typography-led hero on a 12-column grid (pattern 5) with an overprinted disc (pattern 11), then a timetable as a ruled index list (pattern 28)
 - Type: Archivo across widths 62% to 100%, black weight for the giant word, tiny tracked caps for labels; body stays sober at 17px
-- Tokens: surface #f4f1ea, text #111111, muted #4a4740, accent #e03200 (large type and shapes only), accent-text #b02800 (links), ink-fluoro #ff5a1f (overprint)
+- Tokens: surface #f4f1ea, text #111111, muted #4a4740, accent #e03200 (large type and shapes only), accent-text #b02800 (links), ink-fluoro #ff5a1f (overprint, only under black type: red on fluoro is 1.3:1)
 - Background: paper; faint 12-column guide lines visible in the hero only; no gradients beyond the guides
 - Shape: radius 0; heavy 5px rules with 1px hairlines; one perfect circle
 - Motion: tracking on the giant word widens on hover (variable font, 140ms); none under reduced motion
@@ -43,7 +43,8 @@ header nav a:hover { text-decoration: underline; }
 .meta { grid-column: 1 / span 6; display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; }
 .word { grid-column: 1 / -1; margin: 0; font: 900 clamp(76px, 19vw, 300px)/.78 var(--font); font-stretch: 62%; letter-spacing: -.03em; margin-left: -.05em; transition: letter-spacing .14s linear; }
 .word span { display: block; }
-.word .red { color: var(--accent); font-stretch: 100%; margin-left: 1.1ch; }
+.word .first { color: var(--accent); }
+.word .second { font-stretch: 100%; margin-left: 1.1ch; } /* black overprints the fluoro disc; red on fluoro measured 1.3:1 */
 .hero:hover .word { letter-spacing: -.01em; }
 .disc { position: absolute; z-index: -1; width: clamp(180px, 30vw, 460px); aspect-ratio: 1; border-radius: 50%; background: var(--ink-fluoro); mix-blend-mode: multiply; right: 7%; top: 40px; }
 .edge { position: absolute; right: clamp(16px, 3vw, 40px); top: 28px; writing-mode: vertical-rl; }
@@ -95,7 +96,7 @@ footer span { grid-column: 1 / span 8; } footer a { grid-column: 9 / -1; justify
     <span class="disc" aria-hidden="true"></span>
     <p class="edge caps">Basel · 11–13 June 2027 · edition 27</p>
     <div class="meta caps"><span>A festival of graphic design</span><span>Theme: unlearning</span></div>
-    <h1 class="word" id="w"><span>Unlearn</span><span class="red">the grid.</span></h1>
+    <h1 class="word" id="w"><span class="first">Unlearn</span><span class="second">the grid.</span></h1>
     <div class="intro">
       <p>Three days of talks, workshops and print rooms about breaking rules you were taught on purpose, and knowing which ones to keep.</p>
       <a class="btn" href="#tickets" id="tickets">Tickets from CHF 90</a>

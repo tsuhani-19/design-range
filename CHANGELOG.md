@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.3.0
+
+Version 1.0 had been developed further along two lines: the published 1.1 and 1.2 below, and a second line that added styles, demos and a zero-install rendered audit. 1.3.0 brings both together and takes the audit further.
+
+### Added
+- **Six new styles** (26 in total): Memphis, Y2K, Swiss Punk, Dense Utility, Mid-century Modern and Risograph Print. Each has all 13 sections and a token block with checked contrast.
+- **Six new layout patterns** (39 in total): product listing grid, product detail page, onboarding checklist, settings, conversational interface and spreadsheet grid editor.
+- **E-commerce example** (`examples/ecommerce.md`) and **six new demos**, one per new style (17 in total), including a support console with light and dark mode.
+- **`audit_render.mjs`**: a rendered audit that needs Node 22+ and Chrome but no npm packages. It renders at 1440px and 390px with reduced motion emulated, in light and optionally dark mode (`--scheme both`), and checks:
+  - contrast against what is actually painted behind each line of text. It samples points on the text, asks the browser which elements are stacked there and composites them, so a decorative disc or blob behind body text is measured. Text faded with `opacity` is measured too, and text inside a picture (`role="img"`, `aria-hidden`, svg) is exempt.
+  - layout breakage: text drawn over other text, text spilling out of its box, long text squeezed into a sliver (a collapsed grid).
+  - tap targets under 24px (the WCAG 2.2 minimum) and under 44px (this skill's touch rule) on phones. Links in running text and off-screen skip links are exempt, and a checkbox counts its label.
+  - fonts that failed to load, and families that nothing loads at the weight in use.
+  - focus visibility, headings, labels, alt text, console errors, animation that ignores reduced motion, and how many font sizes, families, colours and radii actually render.
+- **`tokens.py`**: exports `:root` tokens as W3C design tokens JSON, a Tailwind v4 `@theme inline` block or SCSS, and checks every text token against every surface token.
+- **`interaction-states.md`**: a state matrix (empty, loading, error, disabled, offline...), form rules and interface copy.
+- **Declared exceptions in the scanner.** `dr-allow: gradient, shadow` in a comment, or `--allow`, marks reflex and consistency signals as deliberate. Accessibility and correctness signals can never be allowed.
+
+### Changed
+- `design-memory.md` merges both lines. It keeps the published rule that the brief is written to `DESIGN.md` in a real project. It adds where to look for an existing design source, keeping tokens in code, exploring within an existing direction, and how to change direction on purpose.
+- Scanner: hard offset shadows, inset hairlines, tiled dot and line patterns, mask fades and fonts used only as a fallback are no longer counted as reflexes.
+- `check_render.py` is kept as a second opinion for machines with Playwright, and two of its false alarms are fixed. A font loaded only at weight 600 was reported as missing, because the probe measured weight 400; it now probes at the weights the page uses. Off-screen skip links were counted as tap targets. It also reads a checkbox's label as its target, and measures text spill with the text itself rather than `scrollWidth`.
+
+### Fixed in the demos (found by the new checks)
+- Festival: the red half of the headline sat on the orange disc at 1.3:1, hard to read on a phone. Black now overprints the disc and red moved to the first word.
+- Industrial landing page: the "deploy:preview" step label was cut off under its progress bar at 390px.
+- Ten demos had controls under 44px on phones (navigation, table rows, copy buttons, checkboxes, contact links). All now meet the rule, and a test keeps it that way.
+
+### Tests
+- Validator: 1,462 checks. It now checks that the counts stated in `SKILL.md` match the files, and that every demo is linked, has a screenshot and appears in the README.
+- Unit tests: 58, plus two slow tests (`DR_FULL=1`) that render every demo with both checkers and fail on any finding.
+
 ## 1.2.0
 
 Two problems found in real install tests, plus features people asked for.

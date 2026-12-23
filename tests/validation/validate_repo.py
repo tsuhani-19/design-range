@@ -523,6 +523,8 @@ def check_duplication(root, r):
         rel = os.path.relpath(path, root)
         prose = strip_code(read(path))
         heads = re.findall(r"^(#{1,6} .+)$", prose, re.M)
+        if rel == "CHANGELOG.md":   # each release repeats "### Added", "### Changed"...: only release headings must be unique
+            heads = [h for h in heads if h.startswith("## ")]
         rep = sorted({h for h in heads if heads.count(h) > 1 and not re.match(r"^#{4,}", h)})
         r.check("duplication", not rep, f"{rel}: no repeated headings ({rep or 'ok'})")
         for para in re.split(r"\n\s*\n", prose):
